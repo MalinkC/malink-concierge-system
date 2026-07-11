@@ -1,0 +1,50 @@
+# Environment variables - NUNCA subir secretos
+.env.local
+.env.*.local
+.env
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Archivos grandes - generar localmente
+*.zip
+malink-concierge-hostinger-beta1*.zip
+
+# Panel operativo (si existe)
+.env.production.local
+firebase-key.json
+supabase-key.json
+
+# Caché
+.turbo
+.eslintcache
+.swc
+
+# Temporal
+temp/
+tmp/
+*.tmp
