@@ -1,0 +1,126 @@
+MALINK C/
+|-- app/
+|   |-- layout.tsx
+|   |-- page.tsx
+|   |-- globals.css
+|   |-- login/
+|   |   `-- page.tsx
+|   |-- unauthorized/
+|   |   `-- page.tsx
+|   |-- p/
+|   |   `-- [token]/
+|   |       `-- page.tsx
+|   |-- api/
+|   |   `-- export-pass/
+|   |       `-- route.ts
+|   `-- (internal)/
+|       `-- app/
+|           |-- page.tsx
+|           |-- new/
+|           |   `-- page.tsx
+|           |-- bookings/
+|           |   `-- [id]/
+|           |       `-- page.tsx
+|           `-- templates/
+|               `-- page.tsx
+|-- components/
+|   |-- BookingForm.tsx
+|   |-- BookingList.tsx
+|   |-- ClientVoucher.tsx
+|   |-- LoginForm.tsx
+|   |-- OperationalVoucher.tsx
+|   |-- PassActions.tsx
+|   |-- PassShell.tsx
+|   |-- QRCodeBlock.tsx
+|   |-- SignOutButton.tsx
+|   |-- StatusBadge.tsx
+|   `-- TemplateForm.tsx
+|-- lib/
+|   |-- booking-defaults.ts
+|   |-- bookings-repository.ts
+|   |-- mock-data.ts
+|   |-- pass-messages.ts
+|   |-- templates-repository.ts
+|   |-- types.ts
+|   |-- voucher.ts
+|   |-- whatsapp-parser.ts
+|   `-- supabase/
+|       |-- browser.ts
+|       |-- config.ts
+|       `-- server.ts
+|-- supabase/
+|   |-- schema.sql
+|   |-- patch-beta-fields.sql
+|   |-- patch-internal-users-user-id.sql
+|   |-- reset-malink-pass.sql
+|   `-- create-booking-public.ts
+|-- assets/
+|   |-- beach-boat-web.jpg
+|   |-- catamarans-cancun.jpg
+|   |-- cenote-cave.jpg
+|   |-- flywheel-logo-transparent.png
+|   |-- flywheel-tulum-taxi.jpg
+|   |-- hero-playa-del-carmen.jpg
+|   |-- hero-riviera.webp
+|   |-- malink-logo-clean.png
+|   |-- malink-logo-full.png
+|   |-- playa-fundadores-web.jpg
+|   |-- snorkel-riviera.jpg
+|   |-- tour-cenote-tacos.webp
+|   |-- tour-chichen-itza.jpg
+|   |-- transfer-cancun-private.jpg
+|   `-- transfer-tulum-airport.jpg
+|-- public/
+|   `-- assets/
+|-- hostinger-public-beta1/
+|   |-- index.html
+|   |-- web-publica.html
+|   |-- catalogo.html
+|   |-- tour.html
+|   |-- aliados.html
+|   |-- ser-aliado.html
+|   |-- pass.html
+|   |-- public-web.js
+|   |-- public-web.css
+|   |-- styles.css
+|   |-- config.js
+|   `-- assets/
+|-- hostinger-public-beta1-lite/
+|   |-- index.html
+|   |-- web-publica.html
+|   |-- catalogo.html
+|   |-- tour.html
+|   |-- aliados.html
+|   |-- ser-aliado.html
+|   |-- pass.html
+|   |-- public-web.js
+|   |-- public-web.css
+|   |-- styles.css
+|   |-- config.js
+|   `-- assets/
+|-- catalogo.html
+|-- tour.html
+|-- aliados.html
+|-- ser-aliado.html
+|-- web-publica.html
+|-- pass.html
+|-- pass-publico.html
+|-- panel-public-status.html
+|-- public-web.js
+|-- public-web.css
+|-- styles.css
+|-- config.js
+|-- middleware.ts
+|-- package.json
+|-- pnpm-lock.yaml
+|-- pnpm-workspace.yaml
+|-- next.config.mjs
+|-- tsconfig.json
+|-- README.md
+|-- PUBLIC-TO-MALINK-PASS-FLOW.md
+|-- CLAUDIO-BETA1-INSTRUCCIONES.md
+|-- CLAUDE-HANDOFF-VISTA-PUBLICA-MALINK.md
+|-- PROMPT-AUDITORIA-MALINK-PUBLICA-PASS.md
+|-- PROMPT-CLAUDIO-CORRECCION-SAVE-ALLY.md
+|-- PROMPT-CLAUDIO-PANEL-ALIADOS.md
+`-- docs/

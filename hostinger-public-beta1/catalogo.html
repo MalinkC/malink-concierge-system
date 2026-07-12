@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0D1117">
+  <title>Catalogo | Malink Concierge</title>
+  <link rel="icon" href="assets/malink-logo-mark.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="public-web.css">
+  <script src="config.js"></script>
+  <script src="public-web.js" defer></script>
+</head>
+<body data-page="catalog">
+  <header class="site-header">
+    <a class="brand" href="web-publica.html"><img src="assets/malink-logo-mark.png" alt=""><span>MALINK <small>CONCIERGE</small></span></a>
+    <nav class="tabs" aria-label="Navegacion principal">
+      <a class="tab" href="web-publica.html">Inicio</a>
+      <a class="tab is-active" href="catalogo.html">Catalogo</a>
+      <a class="tab" href="tour.html">Detalle</a>
+      <a class="tab" href="aliados.html">Aliados</a>
+      <a class="tab" href="ser-aliado.html">Ser aliado</a>
+    </nav>
+    <a class="nav-cta js-whatsapp-link" href="#">WhatsApp</a>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-hero compact">
+      <p class="eyebrow">CATALOGO MALINK</p>
+      <h1>Servicios publicados para viajeros</h1>
+      <p>Filtra por tipo, ciudad o segmento. Si Supabase no esta configurado, esta vista usa datos de ejemplo para no dejar la web vacia.</p>
+    </section>
+
+    <section class="toolbar" aria-label="Filtros de catalogo">
+      <div class="segmented" id="type-filter">
+        <button class="is-active" data-filter-type="">Todos</button>
+        <button data-filter-type="tour">Tours</button>
+        <button data-filter-type="activity">Actividades</button>
+        <button data-filter-type="transfer">Traslados</button>
+        <button data-filter-type="inhouse">In-House</button>
+      </div>
+      <label class="field inline">
+        <span>Ciudad</span>
+        <select id="catalog-city" data-city-select><option value="">Todas</option></select>
+      </label>
+      <label class="field inline">
+        <span>Buscar</span>
+        <input id="catalog-query" type="search" placeholder="Nombre, segmento o descripcion">
+      </label>
+    </section>
+
+    <section class="catalog-layout">
+      <aside class="filter-rail">
+        <p class="rail-title">Segmentos</p>
+        <label class="field mobile-segment-field">
+          <span>Elegir segmento</span>
+          <select id="segment-select"><option value="">Todos</option></select>
+        </label>
+        <div id="segment-filter" class="rail-list"></div>
+      </aside>
+      <div>
+        <div class="results-line"><span id="result-count">0</span> servicios encontrados</div>
+        <div class="card-grid catalog-grid" id="catalog-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 Malink Concierge · Riviera Maya</span>
+    <a class="js-whatsapp-link" href="#">Asistencia por WhatsApp</a>
+  </footer>
+</body>
+</html>

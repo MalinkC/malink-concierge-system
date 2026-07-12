@@ -1,0 +1,21 @@
+Malink Concierge Beta 1 - paquete publico Hostinger
+
+Subir el contenido de esta carpeta dentro de public_html.
+
+Archivo principal:
+- index.html
+
+Paginas incluidas:
+- catalogo.html
+- tour.html
+- aliados.html
+- ser-aliado.html
+- pass-publico.html
+
+No incluye panel operativo, documentos internos ni archivos Supabase.
+
+Antes de publicar, confirmar:
+- config.js tiene la Supabase anon key correcta.
+- createBookingFunctionUrl apunta a la Edge Function desplegada.
+- Las tablas catalog_services y allies tienen politicas publicas de lectura seguras.
+- La funcion de reserva recalcula precios en backend antes de crear voucher real.

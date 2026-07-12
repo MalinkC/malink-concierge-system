@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#03045E">
+  <title>Malink Pass</title>
+  <link rel="icon" href="assets/malink-logo-mark.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="config.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    :root{
+      --deep:#03045E;
+      --ocean:#0077B6;
+      --teal:#00B4D8;
+      --ink:#0D1117;
+      --muted:#667085;
+      --line:#D8E0EA;
+      --soft:#F4F8FB;
+      --ok:#12B76A;
+      --warn:#F79009;
+      --bad:#D92D20;
+      --white:#fff;
+      --mono:"Space Mono",Consolas,monospace;
+      --sans:"Space Grotesk",Arial,sans-serif;
+      --shadow:0 24px 70px rgba(3,4,94,.16);
+    }
+    body{
+      margin:0;
+      min-height:100vh;
+      background:
+        radial-gradient(circle at top left,rgba(0,180,216,.22),transparent 28rem),
+        linear-gradient(180deg,#F5FAFE 0%,#E8EFF5 38%,#DDE8F1 100%);
+      color:var(--ink);
+      font-family:var(--sans);
+      line-height:1.45;
+    }
+    .page{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 32px}
+    .ticket{overflow:hidden;border-radius:24px;background:var(--white);box-shadow:var(--shadow);border:1px solid rgba(3,4,94,.08)}
+    .hero{
+      position:relative;
+      overflow:hidden;
+      color:#fff;
+      padding:22px 20px 0;
+      background:linear-gradient(135deg,#03045E 0%,#0077B6 58%,#00B4D8 100%);
+    }
+    .hero::before{content:"";position:absolute;inset:-56px -54px auto auto;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.1)}
+    .hero::after{content:"";position:absolute;inset:auto auto -86px -76px;width:190px;height:190px;border-radius:50%;border:28px solid rgba(255,255,255,.06)}
+    .hero>*{position:relative;z-index:1}
+    .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+    .logo{display:block;width:158px;max-height:54px;object-fit:contain;object-position:left center}
+    .badge{border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.14);border-radius:999px;padding:7px 11px;font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;white-space:nowrap}
+    .hero-main{padding:34px 0 24px}
+    .kicker{margin:0 0 8px;color:rgba(255,255,255,.68);font:700 10px var(--mono);letter-spacing:2px;text-transform:uppercase}
+    h1{margin:0;max-width:12ch;font-size:clamp(34px,8vw,54px);line-height:.96;letter-spacing:0}
+    .summary{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none;color:rgba(255,255,255,.86);font-size:13px;font-weight:700}
+    .summary li{min-height:30px;padding:6px 10px;border-radius:999px;background:rgba(3,4,94,.22);border:1px solid rgba(255,255,255,.18)}
+    .status-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 -20px;padding:11px 20px;background:rgba(3,4,94,.28);border-top:1px solid rgba(255,255,255,.16)}
+    .status{display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:11px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase}
+    .status i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+    .status.pending i{background:var(--warn)}
+    .status.cancelled i{background:var(--bad)}
+    .folio{color:rgba(255,255,255,.84);font:700 11px var(--mono);text-align:right}
+    .body{padding:20px;background:#fff}
+    .section-title{margin:0 0 12px;color:var(--deep);font-size:11px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .info-card{min-width:0;border:1px solid #E4EAF1;border-radius:14px;padding:12px;background:linear-gradient(180deg,#fff,#F8FBFD)}
+    .info-card span{display:block;margin-bottom:4px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+    .info-card strong{display:block;color:var(--ink);font-size:15px;overflow-wrap:anywhere}
+    .tear{position:relative;height:1px;margin:22px -20px;border-top:1.5px dashed #C9D3DF}
+    .tear::before,.tear::after{content:"";position:absolute;top:-14px;width:28px;height:28px;border-radius:50%;background:#E8EFF5}
+    .tear::before{left:-14px}.tear::after{right:-14px}
+    .service-list{display:grid;gap:12px}
+    .service-card{border:1px solid #E4EAF1;border-radius:16px;padding:14px;background:#fff}
+    .service-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:10px}
+    .service-head h3{margin:0;color:var(--deep);font-size:18px;line-height:1.1}
+    .price{font:800 15px var(--mono);color:var(--ocean);white-space:nowrap}
+    .mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+    .mini{border-radius:12px;background:var(--soft);padding:9px}
+    .mini span{display:block;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+    .mini b{display:block;margin-top:3px;font-size:13px;overflow-wrap:anywhere}
+    .notes{margin:10px 0 0;color:#475467;font-size:13px;white-space:pre-wrap}
+    .total-box{display:grid;gap:8px;border:1px solid rgba(0,119,182,.18);border-radius:16px;background:linear-gradient(180deg,#F8FBFD,#EEF8FC);padding:14px}
+    .total-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .total-row span{color:var(--muted);font-weight:700}
+    .total-row strong{font:900 18px var(--mono);color:var(--deep)}
+    .policy{display:grid;gap:8px;color:#475467;font-size:13px}
+    .empty,.error{border:1px solid #E4EAF1;border-radius:20px;background:#fff;padding:22px;box-shadow:var(--shadow)}
+    .error{border-color:rgba(217,45,32,.25)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;background:var(--deep);color:#fff;text-decoration:none;font-weight:900}
+    .button.secondary{background:#E8EFF5;color:var(--deep)}
+    footer{margin-top:14px;text-align:center;color:#667085;font-size:12px}
+    @media(max-width:620px){
+      .page{padding:8px 8px 24px}
+      .info-grid,.mini-grid{grid-template-columns:1fr}
+      .top,.status-bar,.service-head{align-items:flex-start;flex-direction:column}
+      .folio{text-align:left}
+    }
+  </style>
+</head>
+<body>
+  <main class="page" id="app">
+    <section class="empty">
+      <p class="section-title">Malink Pass</p>
+      <h1 style="color:#03045E">Cargando pass...</h1>
+      <p>Estamos validando tu folio y token seguro.</p>
+    </section>
+  </main>
+
+  <script>
+    const config = window.MALINK_CONFIG || {};
+    const params = new URLSearchParams(location.search);
+    const folioParam = params.get('folio') || params.get('voucher') || params.get('voucher_code') || '';
+    const tokenParam = params.get('token') || params.get('secure_token') || '';
+    const app = document.getElementById('app');
+    const money = new Intl.NumberFormat('es-MX', { style:'currency', currency:'MXN' });
+
+    function escapeHtml(value){
+      return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
+    }
+    function fmtDate(value){
+      if (!value) return 'Por confirmar';
+      const date = new Date(`${value}T00:00:00`);
+      if (Number.isNaN(date.getTime())) return String(value);
+      return date.toLocaleDateString('es-MX', { weekday:'short', day:'2-digit', month:'short', year:'numeric' });
+    }
+    function fmtTime(value){
+      if (!value) return 'Por confirmar';
+      return String(value).slice(0,5);
+    }
+    function fmtMoney(value, currency='MXN'){
+      const amount = Number(value || 0);
+      if (currency === 'MXN') return money.format(amount);
+      return `${amount.toLocaleString('es-MX')} ${currency}`;
+    }
+    function statusLabel(status){
+      return {
+        draft:'Solicitud recibida',
+        preconfirmed:'En confirmacion',
+        pending_driver:'Buscando taxi',
+        pending_partner:'Con aliado',
+        confirmed:'Confirmado',
+        pass_issued:'Pass generado',
+        sent:'Pass enviado',
+        in_progress:'En servicio',
+        completed:'Completado',
+        cancelled:'Cancelado',
+        incident:'Incidencia'
+      }[status] || status || 'En revision';
+    }
+    function statusClass(status){
+      if (['draft','preconfirmed','pending_driver','pending_partner'].includes(status)) return 'pending';
+      if (['cancelled','incident'].includes(status)) return 'cancelled';
+      return '';
+    }
+    function normalizeBooking(row){
+      if (!row) return null;
+      if (row.client || row.item) {
+        return {
+          id: row.id,
+          voucher_code: row.voucher_code,
+          secure_token: row.secure_token,
+          status: row.status,
+          currency: row.currency || 'MXN',
+          total_sale: row.total_sale || 0,
+          deposit_amount: row.deposit_amount || 0,
+          balance_due: row.balance_due || 0,
+          payment_status: row.payment_status || 'pending',
+          created_at: row.created_at,
+          extra_data: row.extra_data || {},
+          clients: row.client || {},
+          booking_items: row.items || (row.item ? [row.item] : [])
+        };
+      }
+      return {
+        ...row,
+        clients: Array.isArray(row.clients) ? row.clients[0] : (row.clients || {}),
+        booking_items: Array.isArray(row.booking_items) ? row.booking_items : []
+      };
+    }
+    async function fetchJson(url, options={}){
+      const response = await fetch(url, options);
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.message || data?.error || `HTTP ${response.status}`);
+      return data;
+    }
+    async function queryBookingsBy(column){
+      const select = [
+        'id',
+        'voucher_code',
+        'secure_token',
+        'status',
+        'currency',
+        'total_sale',
+        'deposit_amount',
+        'balance_due',
+        'payment_status',
+        'created_at',
+        'updated_at',
+        'extra_data',
+        'clients(id,full_name,phone,email,language,hotel_or_address,notes,extra_data)',
+        'booking_items(id,title,category,service_date,pickup_time,pickup_location,dropoff_location,pax,public_notes,partner_name,sale_price,extra_data)'
+      ].join(',');
+      const url = `${config.supabaseUrl}/rest/v1/bookings?select=${encodeURIComponent(select)}&${column}=eq.${encodeURIComponent(folioParam)}&secure_token=eq.${encodeURIComponent(tokenParam)}&limit=1`;
+      const rows = await fetchJson(url, {
+        headers:{
+          apikey: config.supabaseAnonKey || '',
+          Authorization: `Bearer ${config.supabaseAnonKey || ''}`
+        }
+      });
+      return Array.isArray(rows) ? rows[0] : null;
+    }
+    async function queryRpc(){
+      const url = `${config.supabaseUrl}/rest/v1/rpc/get_public_pass`;
+      return fetchJson(url, {
+        method:'POST',
+        headers:{
+          apikey: config.supabaseAnonKey || '',
+          Authorization: `Bearer ${config.supabaseAnonKey || ''}`,
+          'Content-Type':'application/json'
+        },
+        body: JSON.stringify({ pass_token: tokenParam })
+      });
+    }
+    async function loadPass(){
+      if (!folioParam || !tokenParam) {
+        throw new Error('Falta folio o token en la URL.');
+      }
+      if (!config.supabaseUrl || !config.supabaseAnonKey) {
+        throw new Error('Falta configuracion de Supabase.');
+      }
+      try {
+        return normalizeBooking(await queryBookingsBy('voucher_code'));
+      } catch (error) {
+        try {
+          return normalizeBooking(await queryBookingsBy('folio'));
+        } catch (secondError) {
+          return normalizeBooking(await queryRpc());
+        }
+      }
+    }
+    function renderPass(booking){
+      if (!booking) throw new Error('Pass no encontrado o aun no disponible.');
+      const client = booking.clients || {};
+      const items = booking.booking_items || [];
+      const first = items[0] || {};
+      const currency = booking.currency || 'MXN';
+      const status = booking.status || 'draft';
+      const passUrl = location.href;
+      document.title = `${booking.voucher_code || folioParam} | Malink Pass`;
+      app.innerHTML = `
+        <article class="ticket">
+          <header class="hero">
+            <div class="top">
+              <img class="logo" src="assets/malink-logo-white-source.png" alt="Malink Concierge">
+              <span class="badge">Malink Pass</span>
+            </div>
+            <div class="hero-main">
+              <p class="kicker">Voucher publico</p>
+              <h1>${escapeHtml(first.title || 'Servicio Malink')}</h1>
+              <ul class="summary">
+                <li>${escapeHtml(client.full_name || 'Cliente')}</li>
+                <li>${escapeHtml(first.pax || booking.extra_data?.pax || 'Pax por confirmar')} pax</li>
+                <li>${escapeHtml(first.service_date ? fmtDate(first.service_date) : 'Fecha por confirmar')}</li>
+              </ul>
+            </div>
+            <div class="status-bar">
+              <span class="status ${statusClass(status)}"><i></i>${escapeHtml(statusLabel(status))}</span>
+              <span class="folio">${escapeHtml(booking.voucher_code || folioParam)}</span>
+            </div>
+          </header>
+          <div class="body">
+            <h2 class="section-title">Datos del cliente</h2>
+            <div class="info-grid">
+              <div class="info-card"><span>Nombre</span><strong>${escapeHtml(client.full_name || 'Por confirmar')}</strong></div>
+              <div class="info-card"><span>WhatsApp</span><strong>${escapeHtml(client.phone || 'Disponible con operador')}</strong></div>
+              <div class="info-card"><span>Email</span><strong>${escapeHtml(client.email || 'No registrado')}</strong></div>
+              <div class="info-card"><span>Hotel / direccion</span><strong>${escapeHtml(client.hotel_or_address || 'Por confirmar')}</strong></div>
+            </div>
+            <div class="tear"></div>
+            <h2 class="section-title">Servicios e itinerario</h2>
+            <div class="service-list">
+              ${items.length ? items.map(item => `
+                <section class="service-card">
+                  <div class="service-head">
+                    <h3>${escapeHtml(item.title)}</h3>
+                    <strong class="price">${fmtMoney(item.sale_price, currency)}</strong>
+                  </div>
+                  <div class="mini-grid">
+                    <div class="mini"><span>Fecha</span><b>${escapeHtml(fmtDate(item.service_date))}</b></div>
+                    <div class="mini"><span>Hora pickup</span><b>${escapeHtml(fmtTime(item.pickup_time))}</b></div>
+                    <div class="mini"><span>Pickup</span><b>${escapeHtml(item.pickup_location || 'Por confirmar')}</b></div>
+                    <div class="mini"><span>Destino / proveedor</span><b>${escapeHtml(item.dropoff_location || item.partner_name || 'Por confirmar')}</b></div>
+                    <div class="mini"><span>Personas</span><b>${escapeHtml(item.pax || 'Por confirmar')}</b></div>
+                    <div class="mini"><span>Tipo</span><b>${escapeHtml(item.category || 'Servicio')}</b></div>
+                  </div>
+                  ${item.public_notes ? `<p class="notes">${escapeHtml(item.public_notes)}</p>` : ''}
+                </section>
+              `).join('') : '<p>No hay servicios registrados en este pass.</p>'}
+            </div>
+            <div class="tear"></div>
+            <h2 class="section-title">Resumen de pago</h2>
+            <div class="total-box">
+              <div class="total-row"><span>Total estimado</span><strong>${fmtMoney(booking.total_sale, currency)}</strong></div>
+              <div class="total-row"><span>Anticipo</span><strong>${fmtMoney(booking.deposit_amount, currency)}</strong></div>
+              <div class="total-row"><span>Saldo pendiente</span><strong>${fmtMoney(booking.balance_due, currency)}</strong></div>
+            </div>
+            <div class="tear"></div>
+            <h2 class="section-title">Notas importantes</h2>
+            <div class="policy">
+              <p>Este Malink Pass acredita la coordinacion del servicio con aliados locales. Los pagos indicados se realizan directamente con cada proveedor, salvo que Malink indique otra cosa por WhatsApp.</p>
+              <p>Presenta este pass al chofer, operador o establecimiento cuando sea solicitado. Si algun dato no coincide, contacta a Malink Concierge antes de iniciar el servicio.</p>
+            </div>
+            <div class="actions">
+              <a class="button" href="${whatsappHref(booking, passUrl)}">Confirmar por WhatsApp</a>
+              <a class="button secondary" href="web-publica.html">Volver a Malink</a>
+            </div>
+          </div>
+        </article>
+        <footer>Malink Concierge · Riviera Maya</footer>
+      `;
+    }
+    function whatsappHref(booking, passUrl){
+      const number = config.whatsapp || '529841536885';
+      const text = `Hola Malink Concierge, quiero confirmar mi Malink Pass ${booking.voucher_code || folioParam}. Link: ${passUrl}`;
+      return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+    }
+    function renderError(error){
+      app.innerHTML = `
+        <section class="error">
+          <p class="section-title">Malink Pass</p>
+          <h1 style="color:#03045E">No pudimos abrir este pass.</h1>
+          <p>${escapeHtml(error.message || error)}</p>
+          <div class="actions">
+            <a class="button" href="https://wa.me/${config.whatsapp || '529841536885'}?text=${encodeURIComponent(`Hola Malink Concierge, necesito ayuda con mi pass. Folio: ${folioParam || 'sin folio'}`)}">Pedir ayuda por WhatsApp</a>
+            <a class="button secondary" href="web-publica.html">Volver a Malink</a>
+          </div>
+        </section>
+      `;
+    }
+    loadPass().then(renderPass).catch(renderError);
+  </script>
+</body>
+</html>

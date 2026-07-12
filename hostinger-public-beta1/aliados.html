@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0D1117">
+  <title>Aliados | Malink Concierge</title>
+  <link rel="icon" href="assets/malink-logo-mark.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="public-web.css">
+  <script src="config.js"></script>
+  <script src="public-web.js" defer></script>
+</head>
+<body data-page="allies">
+  <header class="site-header">
+    <a class="brand" href="web-publica.html"><img src="assets/malink-logo-mark.png" alt=""><span>MALINK <small>CONCIERGE</small></span></a>
+    <nav class="tabs" aria-label="Navegacion principal">
+      <a class="tab" href="web-publica.html">Inicio</a>
+      <a class="tab" href="catalogo.html">Catalogo</a>
+      <a class="tab" href="tour.html">Detalle</a>
+      <a class="tab is-active" href="aliados.html">Aliados</a>
+      <a class="tab" href="ser-aliado.html">Ser aliado</a>
+    </nav>
+    <a class="nav-cta js-whatsapp-link" href="#">WhatsApp</a>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-hero compact">
+      <p class="eyebrow">VITRINA LOCAL</p>
+      <h1>Aliados para experiencias con sabor local</h1>
+      <p>Establecimientos y proveedores curados para que el viajero entienda rapido que puede reservar, donde esta y que incluye.</p>
+    </section>
+
+    <section class="toolbar">
+      <div class="segmented" id="ally-segment-filter"></div>
+      <label class="field inline">
+        <span>Buscar</span>
+        <input id="ally-query" type="search" placeholder="Nombre, ciudad o servicio">
+      </label>
+    </section>
+
+    <section class="card-grid allies-grid" id="allies-grid"></section>
+  </main>
+
+  <dialog class="ally-modal" id="ally-modal">
+    <button class="modal-close" type="button" data-close-modal>×</button>
+    <div id="ally-modal-content"></div>
+  </dialog>
+
+  <footer class="site-footer">
+    <span>© 2026 Malink Concierge · Riviera Maya</span>
+    <a class="js-whatsapp-link" href="#">Proponer alianza</a>
+  </footer>
+</body>
+</html>

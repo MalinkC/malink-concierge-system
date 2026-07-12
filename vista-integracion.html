@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vista Integracion | Malink Panel + Web Publica</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#0D1117;color:#F8FBFF;font-family:Arial,sans-serif}
+    header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:#111827;border-bottom:1px solid rgba(255,255,255,.12)}
+    h1{margin:0;font-size:18px}
+    p{margin:3px 0 0;color:#A8B3C2;font-size:12px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    button,a{border:0;border-radius:999px;background:#00B4D8;color:#061018;padding:9px 13px;font-weight:800;text-decoration:none;cursor:pointer;font-size:12px}
+    button.secondary,a.secondary{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)}
+    main{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;height:calc(100vh - 69px)}
+    section{min-width:0;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;background:#0B1019}
+    .pane-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#151F2F;border-bottom:1px solid rgba(255,255,255,.10)}
+    .pane-head strong{font-size:13px}
+    iframe{display:block;width:100%;height:calc(100% - 45px);border:0;background:#fff}
+    @media(max-width:980px){
+      main{grid-template-columns:1fr;height:auto}
+      section{height:82vh}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Malink · Vista funcional de integracion</h1>
+      <p>Guarda/edita aliados en el panel. Luego pulsa "Actualizar vitrina" para verlos en la web publica.</p>
+    </div>
+    <div class="actions">
+      <button type="button" onclick="reloadPanel()">Actualizar panel</button>
+      <button type="button" onclick="reloadPublic()">Actualizar vitrina</button>
+      <a class="secondary" href="panel-preview/index.html" target="_blank" rel="noopener">Abrir panel</a>
+      <a class="secondary" href="aliados.html" target="_blank" rel="noopener">Abrir vitrina</a>
+    </div>
+  </header>
+  <main>
+    <section>
+      <div class="pane-head"><strong>Panel operativo Claudio</strong><span>panel-preview/index.html</span></div>
+      <iframe id="panelFrame" src="panel-preview/index.html"></iframe>
+    </section>
+    <section>
+      <div class="pane-head"><strong>Vitrina publica de aliados</strong><span>aliados.html</span></div>
+      <iframe id="publicFrame" src="aliados.html"></iframe>
+    </section>
+  </main>
+  <script>
+    function reloadPanel(){
+      document.getElementById('panelFrame').contentWindow.location.reload();
+    }
+    function reloadPublic(){
+      document.getElementById('publicFrame').contentWindow.location.reload();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#03045E">
+  <title>Malink Pass Publico</title>
+  <link rel="icon" href="assets/malink-logo-mark.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    :root{
+      --bg:#E8EFF5;
+      --teal:#00B4D8;
+      --deep:#03045E;
+      --ocean:#0077B6;
+      --ink:#0D1117;
+      --muted:#667085;
+      --line:#D8E0EA;
+      --soft:#F4F8FB;
+      --white:#fff;
+      --ok:#12B76A;
+      --bad:#E5484D;
+      --mono:"Space Mono",Consolas,monospace;
+      --sans:"Space Grotesk",Arial,sans-serif;
+      --shadow:0 22px 70px rgba(3,4,94,.16);
+    }
+    body{
+      margin:0;
+      min-height:100vh;
+      background:
+        radial-gradient(circle at top left,rgba(0,180,216,.20),transparent 28rem),
+        linear-gradient(180deg,#F5FAFE 0%,var(--bg) 34%,#DDE8F1 100%);
+      color:var(--ink);
+      font-family:var(--sans);
+      line-height:1.45;
+    }
+    button{font:inherit}
+    .page{
+      width:100%;
+      max-width:620px;
+      margin:0 auto;
+      padding:16px 12px 28px;
+    }
+    .ticket{
+      overflow:hidden;
+      border-radius:22px;
+      background:var(--white);
+      box-shadow:var(--shadow);
+      border:1px solid rgba(3,4,94,.08);
+    }
+    .hero{
+      position:relative;
+      overflow:hidden;
+      color:#fff;
+      padding:22px 20px 0;
+      background:linear-gradient(135deg,#03045E 0%,#0077B6 57%,#00B4D8 100%);
+    }
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:-42px -55px auto auto;
+      width:190px;
+      height:190px;
+      border-radius:50%;
+      background:rgba(255,255,255,.10);
+    }
+    .hero::after{
+      content:"";
+      position:absolute;
+      inset:auto auto -78px -70px;
+      width:180px;
+      height:180px;
+      border-radius:50%;
+      border:26px solid rgba(255,255,255,.06);
+    }
+    .hero-top,.hero-main,.status-bar{position:relative;z-index:1}
+    .hero-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+    }
+    .logo{
+      display:block;
+      width:154px;
+      max-height:52px;
+      object-fit:contain;
+      object-position:left center;
+    }
+    .badge{
+      flex:0 0 auto;
+      border:1px solid rgba(255,255,255,.36);
+      background:rgba(255,255,255,.14);
+      border-radius:999px;
+      padding:6px 11px;
+      color:#fff;
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:1.6px;
+      text-transform:uppercase;
+      white-space:nowrap;
+      backdrop-filter:blur(8px);
+    }
+    .hero-main{padding:38px 0 22px}
+    .kicker{
+      margin:0 0 7px;
+      color:rgba(255,255,255,.68);
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:2.2px;
+      text-transform:uppercase;
+    }
+    h1{
+      margin:0;
+      max-width:12ch;
+      font-size:clamp(31px,9vw,48px);
+      line-height:.96;
+      letter-spacing:0;
+    }
+    .summary{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin:16px 0 0;
+      padding:0;
+      list-style:none;
+      color:rgba(255,255,255,.82);
+      font-size:13px;
+      font-weight:600;
+    }
+    .summary li{
+      display:flex;
+      align-items:center;
+      min-height:28px;
+      padding:5px 9px;
+      border-radius:999px;
+      background:rgba(3,4,94,.20);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .status-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      margin:0 -20px;
+      padding:10px 20px;
+      background:rgba(3,4,94,.28);
+      border-top:1px solid rgba(255,255,255,.16);
+    }
+    .status{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      color:#fff;
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:1.3px;
+      text-transform:uppercase;
+    }
+    .status i{
+      width:9px;
+      height:9px;
+      border-radius:50%;
+      background:var(--ok);
+      box-shadow:0 0 0 0 rgba(18,183,106,.55);
+      animation:pulse 1.7s infinite;
+    }
+    .folio{
+      color:rgba(255,255,255,.82);
+      font:700 11px var(--mono);
+      letter-spacing:.7px;
+      text-align:right;
+    }
+    @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(18,183,106,0)}100%{box-shadow:0 0 0 0 rgba(18,183,106,0)}}
+    .body{
+      position:relative;
+      padding:20px;
+      background:#fff;
+    }
+    .tear{
+      position:relative;
+      height:1px;
+      margin:22px -20px;
+      border-top:1.5px dashed #C9D3DF;
+    }
+    .tear::before,.tear::after{
+      content:"";
+      position:absolute;
+      top:-14px;
+      width:28px;
+      height:28px;
+      border-radius:50%;
+      background:var(--bg);
+    }
+    .tear::before{left:-14px}
+    .tear::after{right:-14px}
+    .section-title{
+      margin:0 0 12px;
+      color:var(--deep);
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:2px;
+      text-transform:uppercase;
+    }
+    .info-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .info-card{
+      min-width:0;
+      border:1px solid #E4EAF1;
+      border-radius:12px;
+      padding:12px;
+      background:linear-gradient(180deg,#fff 0%,#F8FBFD 100%);
+    }
+    .info-card.wide{grid-column:1/-1}
+    .label{
+      margin:0 0 4px;
+      color:var(--muted);
+      font-size:9px;
+      font-weight:800;
+      letter-spacing:1.6px;
+      text-transform:uppercase;
+    }
+    .value{
+      margin:0;
+      color:var(--ink);
+      font-size:14px;
+      font-weight:700;
+      overflow-wrap:anywhere;
+    }
+    .value.big{color:var(--ocean);font-size:18px}
+    .value small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+    .timeline{
+      position:relative;
+      display:grid;
+      gap:15px;
+      margin-left:4px;
+    }
+    .timeline::before{
+      content:"";
+      position:absolute;
+      top:15px;
+      bottom:15px;
+      left:15px;
+      width:2px;
+      background:linear-gradient(var(--teal),rgba(0,180,216,.08));
+    }
+    .stop{
+      position:relative;
+      display:grid;
+      grid-template-columns:32px 1fr;
+      gap:12px;
+    }
+    .stop-num{
+      position:relative;
+      z-index:1;
+      display:grid;
+      place-items:center;
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      color:#fff;
+      background:var(--ocean);
+      font:700 13px var(--mono);
+      box-shadow:0 0 0 5px #fff;
+    }
+    .stop-body{padding-bottom:2px}
+    .stop-meta{
+      margin:0 0 2px;
+      color:var(--ocean);
+      font:700 11px var(--mono);
+      letter-spacing:.4px;
+    }
+    .stop-name{
+      margin:0;
+      color:var(--ink);
+      font-size:15px;
+      font-weight:800;
+    }
+    .stop-note{
+      margin:2px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .stop-price{
+      display:inline-flex;
+      margin-top:7px;
+      padding:3px 8px;
+      border-radius:999px;
+      color:var(--deep);
+      background:#E9F8FC;
+      font-size:11px;
+      font-weight:800;
+    }
+    .yesno{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .check-list{
+      display:grid;
+      gap:8px;
+      margin:0;
+      padding:0;
+      list-style:none;
+    }
+    .check-list li{
+      display:grid;
+      grid-template-columns:20px 1fr;
+      gap:8px;
+      align-items:start;
+      min-height:39px;
+      padding:9px;
+      border:1px solid #E4EAF1;
+      border-radius:11px;
+      background:#fff;
+      color:#344054;
+      font-size:12px;
+      font-weight:600;
+    }
+    .mark{
+      display:grid;
+      place-items:center;
+      width:20px;
+      height:20px;
+      border-radius:50%;
+      color:#fff;
+      font-size:12px;
+      font-weight:900;
+      line-height:1;
+    }
+    .mark.y{background:var(--ok)}
+    .mark.n{background:var(--bad)}
+    .payment{
+      display:grid;
+      gap:12px;
+      border-radius:16px;
+      padding:14px;
+      background:linear-gradient(135deg,#F1FBFE 0%,#fff 100%);
+      border:1px solid #D6EEF6;
+    }
+    .pay-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .amount{
+      margin:0;
+      color:var(--deep);
+      font-size:31px;
+      font-weight:800;
+      line-height:1;
+    }
+    .amount small{
+      display:block;
+      margin-top:5px;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:600;
+    }
+    .currency{
+      display:flex;
+      gap:6px;
+      padding:4px;
+      border:1px solid #D5E3EC;
+      border-radius:999px;
+      background:#fff;
+    }
+    .currency button{
+      border:1px solid transparent;
+      border-radius:999px;
+      background:transparent;
+      color:var(--muted);
+      cursor:pointer;
+      padding:7px 10px;
+      font-size:12px;
+      font-weight:800;
+    }
+    .currency button.active{
+      color:var(--deep);
+      border-color:var(--teal);
+      background:#E9F8FC;
+    }
+    .pay-note{
+      margin:0;
+      color:#344054;
+      font-size:13px;
+      font-weight:600;
+    }
+    .partner-table{
+      width:100%;
+      border-collapse:collapse;
+      overflow:hidden;
+      border-radius:12px;
+      background:#fff;
+      font-size:12px;
+    }
+    .partner-table th,.partner-table td{
+      padding:9px 8px;
+      border-bottom:1px solid #E4EAF1;
+      text-align:left;
+      vertical-align:top;
+    }
+    .partner-table th{
+      color:var(--muted);
+      font-size:9px;
+      letter-spacing:1.3px;
+      text-transform:uppercase;
+    }
+    .partner-table tr:last-child td{border-bottom:0}
+    .qr-section{
+      display:grid;
+      grid-template-columns:132px 1fr;
+      gap:14px;
+      align-items:center;
+      padding:14px;
+      border:1px solid #D6EEF6;
+      border-radius:16px;
+      background:#F1FBFE;
+    }
+    #qrcode{
+      width:116px;
+      min-height:116px;
+      display:grid;
+      place-items:center;
+      border:8px solid #fff;
+      border-radius:10px;
+      background:#fff;
+      box-shadow:0 8px 22px rgba(3,4,94,.08);
+    }
+    #qrcode img,#qrcode canvas{width:100%!important;height:100%!important}
+    .qr-fallback{
+      color:var(--deep);
+      text-align:center;
+      font:700 10px/1.25 var(--mono);
+      overflow-wrap:anywhere;
+    }
+    .qr-copy{margin:0;color:var(--muted);font-size:12px;font-weight:600}
+    .qr-copy strong{
+      display:block;
+      margin-bottom:5px;
+      color:var(--deep);
+      font:700 13px var(--mono);
+    }
+    .policies{
+      display:grid;
+      gap:8px;
+      margin:0;
+      padding:0;
+      list-style:none;
+    }
+    .policies li{
+      padding:10px 12px;
+      border-radius:11px;
+      background:#F7FAFC;
+      border:1px solid #E4EAF1;
+      color:#344054;
+      font-size:13px;
+      font-weight:600;
+    }
+    .note{
+      margin:10px 0 0;
+      padding:11px 12px;
+      border-left:3px solid var(--teal);
+      border-radius:10px;
+      background:#F1FBFE;
+      color:#344054;
+      font-size:13px;
+      font-weight:600;
+    }
+    .footer{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:16px 20px;
+      background:var(--deep);
+      color:rgba(255,255,255,.70);
+      font-size:11px;
+      font-weight:700;
+    }
+    .whatsapp{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:38px;
+      padding:9px 13px;
+      border-radius:999px;
+      color:#fff;
+      background:#12B76A;
+      text-decoration:none;
+      font-size:12px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+    @media(max-width:520px){
+      .page{padding:0}
+      .ticket{min-height:100vh;border-radius:0;border:0}
+      .hero{padding:18px 16px 0}
+      .logo{width:132px}
+      .badge{padding:6px 9px;font-size:9px;letter-spacing:1.2px}
+      .hero-main{padding-top:34px}
+      .status-bar{margin:0 -16px;padding:10px 16px}
+      .body{padding:16px}
+      .tear{margin:20px -16px}
+      .info-grid{gap:8px}
+      .info-card{padding:10px}
+      .yesno{grid-template-columns:1fr}
+      .pay-top{align-items:flex-start;flex-direction:column}
+      .qr-section{grid-template-columns:1fr;justify-items:start}
+      .footer{align-items:flex-start;flex-direction:column}
+    }
+    @media(max-width:360px){
+      .info-grid{grid-template-columns:1fr}
+      .info-card.wide{grid-column:auto}
+      .status-bar{align-items:flex-start;flex-direction:column;gap:6px}
+      .folio{text-align:left}
+    }
+    @media print{
+      body{background:#fff}
+      .page{max-width:none;padding:0}
+      .ticket{box-shadow:none;border-radius:0;border:0}
+      .whatsapp{display:none}
+      .hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      .body{break-inside:auto}
+      .tear,.payment,.qr-section,.policies li,.info-card{break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <article class="ticket" aria-label="Malink Pass publico">
+      <header class="hero">
+        <div class="hero-top">
+          <img class="logo" src="assets/malink-logo-white-source.png" alt="Malink Concierge">
+          <span class="badge">Malink Pass</span>
+        </div>
+        <div class="hero-main">
+          <p class="kicker" id="service-type">Tour privado</p>
+          <h1 id="service-name">Cenote + Tacos Locales</h1>
+          <ul class="summary" aria-label="Resumen del servicio">
+            <li id="city">Playa del Carmen</li>
+            <li id="duration">4 horas</li>
+            <li id="pax">4 personas</li>
+          </ul>
+        </div>
+        <div class="status-bar">
+          <span class="status"><i aria-hidden="true"></i><span id="status-text">Confirmado</span></span>
+          <span class="folio" id="folio">MLK-260710-0001</span>
+        </div>
+      </header>
+
+      <div class="body">
+        <section aria-labelledby="details-title">
+          <h2 class="section-title" id="details-title">Datos del servicio</h2>
+          <div class="info-grid" id="info-grid"></div>
+        </section>
+
+        <div class="tear" aria-hidden="true"></div>
+
+        <section aria-labelledby="itinerary-title">
+          <h2 class="section-title" id="itinerary-title">Itinerario</h2>
+          <div class="timeline" id="timeline"></div>
+        </section>
+
+        <div class="tear" aria-hidden="true"></div>
+
+        <section aria-labelledby="includes-title">
+          <h2 class="section-title" id="includes-title">Que incluye / No incluye</h2>
+          <div class="yesno">
+            <ul class="check-list" id="included-list" aria-label="Incluye"></ul>
+            <ul class="check-list" id="excluded-list" aria-label="No incluye"></ul>
+          </div>
+        </section>
+
+        <div class="tear" aria-hidden="true"></div>
+
+        <section aria-labelledby="payment-title">
+          <h2 class="section-title" id="payment-title">Pago</h2>
+          <div class="payment">
+            <div class="pay-top">
+              <p class="amount"><span id="total-amount">$0 MXN</span><small id="pay-label">Total del tour privado</small></p>
+              <div class="currency" aria-label="Moneda">
+                <button type="button" class="active" data-currency="MXN">🇲🇽 MXN</button>
+                <button type="button" data-currency="USD">🇺🇸 USD</button>
+              </div>
+            </div>
+            <p class="pay-note" id="pay-note">Servicio coordinado por Malink. Los pagos confirmados al chofer o aliados se indicaran aqui.</p>
+            <div id="partner-payments"></div>
+          </div>
+        </section>
+
+        <div class="tear" aria-hidden="true"></div>
+
+        <section aria-labelledby="qr-title">
+          <h2 class="section-title" id="qr-title">QR de validacion</h2>
+          <div class="qr-section">
+            <div id="qrcode"><img class="qr-fallback" id="qr-fallback" src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjExNiIgd2lkdGg9IjExNiIgdmlld0JveD0iMCAwIDM3IDM3IiByb2xlPSJpbWciPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGQ9Ik0wLDAgaDM3djM3SDB6IiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPjwvcGF0aD48cGF0aCBmaWxsPSIjMDMwNDVFIiBkPSJNMCAwaDd2MUgwek0xMCAwaDJ2MUgxMHpNMTMgMGgxdjFIMTN6TTE1IDBoMXYxSDE1ek0xOSAwaDJ2MUgxOXpNMjIgMGgydjFIMjJ6TTMwLDAgaDd2MUgzMHpNMCAxaDF2MUgwek02IDFoMXYxSDZ6TTEwIDFoMXYxSDEwek0xMiAxaDN2MUgxMnpNMTYgMWgxdjFIMTZ6TTE4IDFoMXYxSDE4ek0yMSAxaDJ2MUgyMXpNMjcgMWgxdjFIMjd6TTMwIDFoMXYxSDMwek0zNiwxIGgxdjFIMzZ6TTAgMmgxdjFIMHpNMiAyaDN2MUgyek02IDJoMXYxSDZ6TTggMmgxdjFIOHpNMTAgMmgzdjFIMTB6TTE1IDJoMXYxSDE1ek0yMSAyaDF2MUgyMXpNMjQgMmgxdjFIMjR6TTI2IDJoMXYxSDI2ek0yOCAyaDF2MUgyOHpNMzAgMmgxdjFIMzB6TTMyIDJoM3YxSDMyek0zNiwyIGgxdjFIMzZ6TTAgM2gxdjFIMHpNMiAzaDN2MUgyek02IDNoMXYxSDZ6TTggM2gxdjFIOHpNMTcgM2gxdjFIMTd6TTIyIDNoNHYxSDIyek0yNyAzaDJ2MUgyN3pNMzAgM2gxdjFIMzB6TTMyIDNoM3YxSDMyek0zNiwzIGgxdjFIMzZ6TTAgNGgxdjFIMHpNMiA0aDN2MUgyek02IDRoMXYxSDZ6TTggNGgxdjFIOHpNMTEgNGgzdjFIMTF6TTE5IDRoM3YxSDE5ek0yMyA0aDF2MUgyM3pNMjUgNGgydjFIMjV6TTMwIDRoMXYxSDMwek0zMiA0aDN2MUgzMnpNMzYsNCBoMXYxSDM2ek0wIDVoMXYxSDB6TTYgNWgxdjFINnpNOCA1aDF2MUg4ek0xMCA1aDN2MUgxMHpNMTQgNWgzdjFIMTR6TTE4IDVoMXYxSDE4ek0yMCA1aDJ2MUgyMHpNMjYgNWgzdjFIMjZ6TTMwIDVoMXYxSDMwek0zNiw1IGgxdjFIMzZ6TTAgNmg3djFIMHpNOCA2aDF2MUg4ek0xMCA2aDF2MUgxMHpNMTIgNmgxdjFIMTJ6TTE0IDZoMXYxSDE0ek0xNiA2aDF2MUgxNnpNMTggNmgxdjFIMTh6TTIwIDZoMXYxSDIwek0yMiA2aDF2MUgyMnpNMjQgNmgxdjFIMjR6TTI2IDZoMXYxSDI2ek0yOCA2aDF2MUgyOHpNMzAsNiBoN3YxSDMwek04IDdoMnYxSDh6TTExIDdoMXYxSDExek0xNiA3aDF2MUgxNnpNMTggN2gydjFIMTh6TTIxIDdoMXYxSDIxek0yMyA3aDJ2MUgyM3pNMjYgN2gxdjFIMjZ6TTI4IDdoMXYxSDI4ek0wIDhoMXYxSDB6TTIgOGg1djFIMnpNOSA4aDF2MUg5ek0xMSA4aDJ2MUgxMXpNMTQgOGgxdjFIMTR6TTE3IDhoMXYxSDE3ek0yMiA4aDF2MUgyMnpNMjQgOGgydjFIMjR6TTI3IDhoMnYxSDI3ek0zMCA4aDV2MUgzMHpNMCA5aDJ2MUgwek0zIDloMnYxSDN6TTkgOWgxdjFIOXpNMTEgOWgydjFIMTF6TTE0IDloM3YxSDE0ek0xOSA5aDF2MUgxOXpNMjMgOWgxdjFIMjN6TTI2IDloMXYxSDI2ek0zMSA5aDF2MUgzMXpNMzQgOWgxdjFIMzR6TTAgMTBoMnYxSDB6TTQgMTBoM3YxSDR6TTggMTBoMXYxSDh6TTEwIDEwaDF2MUgxMHpNMTMgMTBoMXYxSDEzek0xNyAxMGgydjFIMTd6TTIxIDEwaDF2MUgyMXpNMjQgMTBoMXYxSDI0ek0yNyAxMGgxdjFIMjd6TTI5IDEwaDF2MUgyOXpNMzQsMTAgaDN2MUgzNHpNMSAxMWgxdjFIMXpNMyAxMWgxdjFIM3pNNSAxMWgxdjFINXpNNyAxMWgxdjFIN3pNMTMgMTFoMXYxSDEzek0xNiAxMWgxdjFIMTZ6TTE4IDExaDJ2MUgxOHpNMjEgMTFoMnYxSDIxek0zMCAxMWgxdjFIMzB6TTMyIDExaDF2MUgzMnpNMzUgMTFoMXYxSDM1ek0zIDEyaDJ2MUgzek02IDEyaDJ2MUg2ek05IDEyaDF2MUg5ek0xMSAxMmg0djFIMTF6TTE3IDEyaDF2MUgxN3pNMjAgMTJoMXYxSDIwek0yMiAxMmgxdjFIMjJ6TTI0IDEyaDJ2MUgyNHpNMjcgMTJoNHYxSDI3ek0zMyAxMmgzdjFIMzN6TTEgMTNoMXYxSDF6TTMgMTNoM3YxSDN6TTcgMTNoN3YxSDd6TTE2IDEzaDF2MUgxNnpNMTggMTNoMXYxSDE4ek0yMCAxM2gxdjFIMjB6TTMwIDEzaDJ2MUgzMHpNMzQgMTNoMXYxSDM0ek0yIDE0aDF2MUgyek01IDE0aDR2MUg1ek0xNSAxNGg0djFIMTV6TTIyIDE0aDF2MUgyMnpNMjQgMTRoMXYxSDI0ek0yNyAxNGgxdjFIMjd6TTMwIDE0aDJ2MUgzMHpNMzMgMTRoMXYxSDMzek0zNSwxNCBoMnYxSDM1ek0wIDE1aDF2MUgwek0zIDE1aDF2MUgzek01IDE1aDF2MUg1ek0xMCAxNWgydjFIMTB6TTE0IDE1aDF2MUgxNHpNMTYgMTVoMXYxSDE2ek0xOCAxNWgxdjFIMTh6TTIxIDE1aDR2MUgyMXpNMjcgMTVoMXYxSDI3ek0yOSAxNWg0djFIMjl6TTM1IDE1aDF2MUgzNXpNMSAxNmgydjFIMXpNNiAxNmgydjFINnpNMTIgMTZoMXYxSDEyek0xNyAxNmgxdjFIMTd6TTIwIDE2aDF2MUgyMHpNMjMgMTZoMXYxSDIzek0yNSAxNmgxdjFIMjV6TTI3IDE2aDJ2MUgyN3pNMzAgMTZoMXYxSDMwek0zMiAxNmgzdjFIMzJ6TTM2LDE2IGgxdjFIMzZ6TTEgMTdoMXYxSDF6TTQgMTdoMXYxSDR6TTExIDE3aDF2MUgxMXpNMTQgMTdoMnYxSDE0ek0xOCAxN2g1djFIMTh6TTI1IDE3aDJ2MUgyNXpNMjkgMTdoMXYxSDI5ek0zMSAxN2gxdjFIMzF6TTM0IDE3aDF2MUgzNHpNMyAxOGg1djFIM3pNOSAxOGgxdjFIOXpNMTIgMThoMXYxSDEyek0xNSAxOGgydjFIMTV6TTE4IDE4aDF2MUgxOHpNMjAgMThoM3YxSDIwek0yNCAxOGgxdjFIMjR6TTI2IDE4aDJ2MUgyNnpNMzEsMTggaDZ2MUgzMXpNMiAxOWgxdjFIMnpNNyAxOWgydjFIN3pNMTAgMTloMXYxSDEwek0xMiAxOWgxdjFIMTJ6TTE2IDE5aDF2MUgxNnpNMjAgMTloNXYxSDIwek0yNiAxOWgydjFIMjZ6TTI5IDE5aDF2MUgyOXpNMzMgMTloMXYxSDMzek0wIDIwaDJ2MUgwek0zIDIwaDR2MUgzek04IDIwaDF2MUg4ek0xMSAyMGgxdjFIMTF6TTE3IDIwaDF2MUgxN3pNMjIgMjBoNHYxSDIyek0yNyAyMGgydjFIMjd6TTMwIDIwaDF2MUgzMHpNMzMgMjBoMXYxSDMzek0zNSwyMCBoMnYxSDM1ek0yIDIxaDF2MUgyek00IDIxaDF2MUg0ek05IDIxaDF2MUg5ek0xNCAyMWgxdjFIMTR6TTE2IDIxaDR2MUgxNnpNMjQgMjFoMXYxSDI0ek0yNiAyMWgxdjFIMjZ6TTMxIDIxaDF2MUgzMXpNMzMgMjFoM3YxSDMzek0xIDIyaDF2MUgxek01IDIyaDN2MUg1ek05IDIyaDF2MUg5ek0xMSAyMmgxdjFIMTF6TTEzIDIyaDN2MUgxM3pNMTggMjJoMXYxSDE4ek0yNSAyMmgzdjFIMjV6TTM1LDIyIGgydjFIMzV6TTAgMjNoNHYxSDB6TTcgMjNoNXYxSDd6TTE0IDIzaDJ2MUgxNHpNMTkgMjNoMXYxSDE5ek0yMSAyM2gxdjFIMjF6TTI0IDIzaDF2MUgyNHpNMjYgMjNoMXYxSDI2ek0yOCAyM2gxdjFIMjh6TTM2LDIzIGgxdjFIMzZ6TTMgMjRoMXYxSDN6TTUgMjRoMnYxSDV6TTE0IDI0aDF2MUgxNHpNMTcgMjRoMXYxSDE3ek0xOSAyNGgydjFIMTl6TTI0IDI0aDJ2MUgyNHpNMjcgMjRoMnYxSDI3ek0zMCAyNGgxdjFIMzB6TTMyIDI0aDN2MUgzMnpNMzYsMjQgaDF2MUgzNnpNMCAyNWg1djFIMHpNNyAyNWgzdjFIN3pNMTEgMjVoMXYxSDExek0xNiAyNWgydjFIMTZ6TTE5IDI1aDJ2MUgxOXpNMjQgMjVoMXYxSDI0ek0zMSAyNWgxdjFIMzF6TTMzIDI1aDJ2MUgzM3pNMzYsMjUgaDF2MUgzNnpNMCAyNmgxdjFIMHpNMiAyNmgxdjFIMnpNNiAyNmgxdjFINnpNOCAyNmg0djFIOHpNMTUgMjZoMXYxSDE1ek0xOCAyNmgxdjFIMTh6TTIwIDI2aDF2MUgyMHpNMjIgMjZoMXYxSDIyek0yNyAyNmgxdjFIMjd6TTI5IDI2aDF2MUgyOXpNMzEgMjZoMXYxSDMxek0zMywyNiBoNHYxSDMzek0wIDI3aDF2MUgwek0zIDI3aDF2MUgzek04IDI3aDN2MUg4ek0xMyAyN2gxdjFIMTN6TTE1IDI3aDJ2MUgxNXpNMTggMjdoNHYxSDE4ek0yOSAyN2gzdjFIMjl6TTM1IDI3aDF2MUgzNXpNMCAyOGgxdjFIMHpNNCAyOGg2djFINHpNMTIgMjhoMnYxSDEyek0xNSAyOGgxdjFIMTV6TTE3IDI4aDR2MUgxN3pNMjIgMjhoMXYxSDIyek0yNSAyOGgxdjFIMjV6TTI3IDI4aDd2MUgyN3pNMzYsMjggaDF2MUgzNnpNOCAyOWgydjFIOHpNMTEgMjloMnYxSDExek0xNCAyOWgxdjFIMTR6TTE2IDI5aDF2MUgxNnpNMTggMjloMnYxSDE4ek0yMSAyOWg2djFIMjF6TTI4IDI5aDF2MUgyOHpNMzIgMjloMXYxSDMyek0zNCAyOWgydjFIMzR6TTAgMzBoN3YxSDB6TTkgMzBoMXYxSDl6TTExIDMwaDF2MUgxMXpNMTMgMzBoMXYxSDEzek0xNSAzMGgxdjFIMTV6TTE3IDMwaDF2MUgxN3pNMjAgMzBoMnYxSDIwek0yNCAzMGgxdjFIMjR6TTI2IDMwaDF2MUgyNnpNMjggMzBoMXYxSDI4ek0zMCAzMGgxdjFIMzB6TTMyIDMwaDF2MUgzMnpNMzQsMzAgaDN2MUgzNHpNMCAzMWgxdjFIMHpNNiAzMWgxdjFINnpNOCAzMWg0djFIOHpNMTQgMzFoM3YxSDE0ek0xOCAzMWgxdjFIMTh6TTIwIDMxaDJ2MUgyMHpNMjQgMzFoMXYxSDI0ek0yNiAzMWgzdjFIMjZ6TTMyIDMxaDJ2MUgzMnpNMzUsMzEgaDJ2MUgzNXpNMCAzMmgxdjFIMHpNMiAzMmgzdjFIMnpNNiAzMmgxdjFINnpNOCAzMmgxdjFIOHpNMTAgMzJoM3YxSDEwek0xNCAzMmgydjFIMTR6TTE3IDMyaDF2MUgxN3pNMjEgMzJoMnYxSDIxek0yNSAzMmgxdjFIMjV6TTI3IDMyaDZ2MUgyN3pNMzQgMzJoMnYxSDM0ek0wIDMzaDF2MUgwek0yIDMzaDN2MUgyek02IDMzaDF2MUg2ek04IDMzaDF2MUg4ek0xMCAzM2g1djFIMTB6TTE2IDMzaDF2MUgxNnpNMTggMzNoN3YxSDE4ek0yNiAzM2gzdjFIMjZ6TTMwIDMzaDF2MUgzMHpNMzIgMzNoMXYxSDMyek0zNSwzMyBoMnYxSDM1ek0wIDM0aDF2MUgwek0yIDM0aDN2MUgyek02IDM0aDF2MUg2ek04IDM0aDF2MUg4ek0xMyAzNGg0djFIMTN6TTE4IDM0aDF2MUgxOHpNMjEgMzRoMnYxSDIxek0yNyAzNGgxdjFIMjd6TTI5IDM0aDF2MUgyOXpNMzMsMzQgaDR2MUgzM3pNMCAzNWgxdjFIMHpNNiAzNWgxdjFINnpNOSAzNWgydjFIOXpNMTIgMzVoMnYxSDEyek0xNSAzNWgxdjFIMTV6TTE4IDM1aDF2MUgxOHpNMjAgMzVoMnYxSDIwek0yNCAzNWgxdjFIMjR6TTI4IDM1aDF2MUgyOHpNMzAgMzVoMXYxSDMwek0zMiAzNWgxdjFIMzJ6TTM2LDM1IGgxdjFIMzZ6TTAgMzZoN3YxSDB6TTggMzZoMnYxSDh6TTE1IDM2aDJ2MUgxNXpNMjIgMzZoMXYxSDIyek0yNSAzNmgxdjFIMjV6TTI3IDM2aDF2MUgyN3pNMzAgMzZoMXYxSDMwek0zMiwzNiBoNXYxSDMyeiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48L3BhdGg+PC9zdmc+" alt="QR de validacion MLK-260710-0001"></div>
+            <p class="qr-copy"><strong id="qr-folio">MLK-260710-0001</strong>Tu chofer y los aliados escanean este codigo.</p>
+          </div>
+        </section>
+
+        <div class="tear" aria-hidden="true"></div>
+
+        <section aria-labelledby="policies-title">
+          <h2 class="section-title" id="policies-title">Politicas</h2>
+          <ul class="policies" id="policies"></ul>
+          <p class="note" id="visit-notes"></p>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <span>© 2026 Malink Concierge · Riviera Maya</span>
+        <a class="whatsapp" id="whatsapp" href="#" target="_blank" rel="noopener">WhatsApp asistencia</a>
+      </footer>
+    </article>
+  </main>
+
+  <script>
+    const passData = {
+      folio: 'MLK-260710-0001',
+      type: 'tour',
+      status: 'confirmed',
+      city: 'Playa del Carmen',
+      svc: 'Cenote + Tacos Locales',
+      dur: '4 horas',
+      date: '2026-07-15',
+      ptime: '09:00',
+      pickup: 'Lobby Hotel Xcaret Arte',
+      room: '312',
+      pax: 4,
+      ppp: 1200,
+      taxiFixed: 0,
+      name: 'Sarah Thompson',
+      lang: 'Ingles',
+      driver: 'Carlos M.',
+      tnum: '#0142',
+      plates: 'QR-001-AB',
+      car: 'Suburban',
+      tpay: 'agency_pays',
+      partners: [
+        { name: 'Cenote Los Arcos', svc: 'Entrada al cenote', cprice: 'Incluido', ptype: 'agency', time: '09:45' },
+        { name: 'Fonda Dona Lupe', svc: 'Comida tipica + agua', cprice: 'Incluido', ptype: 'agency', time: '11:30' }
+      ],
+      itin: [
+        { name: 'Recogida en tu hotel', note: 'Tu chofer te espera en la entrada.', time: '09:00' },
+        { name: 'Cenote Los Arcos', note: 'Nada en aguas cristalinas.', time: '09:45', price: 'Incluido' },
+        { name: 'Fonda Dona Lupe', note: 'Tacos autenticos locales.', time: '11:30', price: 'Incluido' },
+        { name: 'Regreso a tu hotel', note: 'El chofer te llevara de vuelta.', time: '13:30' }
+      ],
+      inc: [
+        { t: 'Traslado privado ida y vuelta', y: true },
+        { t: 'Chofer anfitrion', y: true },
+        { t: 'Entrada al cenote', y: true },
+        { t: 'Comida en fonda local', y: true },
+        { t: 'Guia bilingue', y: false },
+        { t: 'Propinas', y: false }
+      ],
+      pols: [
+        'Cancelacion gratuita hasta 24 horas antes.',
+        'Llega puntual al pickup. Max. 15 minutos de espera.',
+        'Lleva ropa comoda y traje de bano.'
+      ],
+      visNotes: 'Lleva dinero en efectivo para propinas opcionales.',
+      exchangeRate: 17.5
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const money = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 });
+    const usd = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    let currentCurrency = 'MXN';
+
+    function typeLabel(type){
+      return { transfer:'Traslado', activity:'Actividad', tour:'Tour privado', inhouse:'Servicio in-house' }[type] || 'Servicio';
+    }
+
+    function statusLabel(status){
+      return { confirmed:'Confirmado', sent:'Enviado', completed:'Completado' }[status] || 'Confirmado';
+    }
+
+    function formatDate(value){
+      const date = new Date(`${value}T12:00:00`);
+      return date.toLocaleDateString('es-MX', { weekday:'short', day:'2-digit', month:'short', year:'numeric' });
+    }
+
+    function totalMXN(){
+      if (passData.type === 'transfer') return passData.taxiFixed || 0;
+      return (passData.ppp || 0) * (passData.pax || 1) + (passData.taxiFixed || 0);
+    }
+
+    function formatPrice(mx){
+      if (currentCurrency === 'USD') return `$${usd.format(mx / passData.exchangeRate)} USD`;
+      return `$${money.format(mx)} MXN`;
+    }
+
+    function setText(id, value){
+      const node = $(id);
+      if (node) node.textContent = value;
+    }
+
+    function renderInfo(){
+      const driver = [passData.driver, passData.tnum, passData.car, passData.plates].filter(Boolean).join(' · ');
+      const cards = [
+        ['Pasajero principal', passData.name],
+        ['Personas', `${passData.pax} pax`],
+        ['Fecha del servicio', formatDate(passData.date)],
+        ['Hora de pickup', passData.ptime || 'Por confirmar'],
+        ['Lugar de pickup', passData.pickup, true],
+        ['Habitacion', passData.room || 'No aplica'],
+        ['Chofer asignado', driver || 'Por confirmar', true],
+        ['Costo del traslado', passData.taxiFixed ? formatPrice(passData.taxiFixed) : 'Incluido / No aplica']
+      ];
+      $('#info-grid').innerHTML = cards.map(([label, value, wide]) => `
+        <div class="info-card ${wide ? 'wide' : ''}">
+          <p class="label">${label}</p>
+          <p class="value ${label.includes('Costo') ? 'big' : ''}">${value}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderTimeline(){
+      $('#timeline').innerHTML = passData.itin.map((item, index) => `
+        <article class="stop">
+          <span class="stop-num">${index + 1}</span>
+          <div class="stop-body">
+            ${item.time ? `<p class="stop-meta">${item.time}</p>` : ''}
+            <h3 class="stop-name">${item.name}</h3>
+            <p class="stop-note">${item.note}</p>
+            ${item.price ? `<span class="stop-price">${item.price}</span>` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderIncludes(){
+      const included = passData.inc.filter(item => item.y);
+      const excluded = passData.inc.filter(item => !item.y);
+      $('#included-list').innerHTML = included.map(item => `<li><span class="mark y">✓</span><span>${item.t}</span></li>`).join('');
+      $('#excluded-list').innerHTML = excluded.map(item => `<li><span class="mark n">×</span><span>${item.t}</span></li>`).join('');
+    }
+
+    function renderPayment(){
+      const total = totalMXN();
+      setText('#total-amount', formatPrice(total));
+      setText('#pay-label', passData.type === 'transfer' ? 'Tarifa unica' : `Total para ${passData.pax} personas`);
+      const note = passData.tpay === 'agency_pays'
+        ? 'Pagos principales cubiertos por agencia. Solo lleva efectivo para propinas opcionales.'
+        : 'Paga el monto indicado directamente al chofer o establecimiento segun corresponda.';
+      setText('#pay-note', note);
+
+      if (!passData.partners.length) {
+        $('#partner-payments').innerHTML = '';
+        return;
+      }
+      $('#partner-payments').innerHTML = `
+        <table class="partner-table" aria-label="Pagos directos a aliados">
+          <thead><tr><th>Hora</th><th>Aliado</th><th>Servicio</th><th>Pago</th></tr></thead>
+          <tbody>
+            ${passData.partners.map(p => `<tr><td>${p.time || '-'}</td><td>${p.name}</td><td>${p.svc}</td><td><strong>${p.cprice}</strong></td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+      renderInfo();
+    }
+
+    function renderPolicies(){
+      $('#policies').innerHTML = passData.pols.map(policy => `<li>${policy}</li>`).join('');
+      setText('#visit-notes', passData.visNotes);
+    }
+
+    function renderQr(){
+      const payload = [
+        `Folio: ${passData.folio}`,
+        `Cliente: ${passData.name}`,
+        `Fecha: ${passData.date}`,
+        `Tipo: ${typeLabel(passData.type)}`
+      ].join('\n');
+      const fallback = $('#qr-fallback');
+      if (fallback) fallback.alt = `QR de validacion ${passData.folio}`;
+      setText('#qr-folio', passData.folio);
+      const qr = $('#qrcode');
+      if (window.QRCode) {
+        qr.innerHTML = '';
+        new QRCode(qr, { text: payload, width: 116, height: 116, colorDark:'#03045E', colorLight:'#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      }
+    }
+
+    function init(){
+      setText('#service-type', typeLabel(passData.type));
+      setText('#service-name', passData.svc);
+      setText('#city', passData.city);
+      setText('#duration', passData.dur);
+      setText('#pax', `${passData.pax} personas`);
+      setText('#status-text', statusLabel(passData.status));
+      setText('#folio', passData.folio);
+      document.title = `${passData.folio} · Malink Pass`;
+      $('#whatsapp').href = `https://wa.me/529841536885?text=${encodeURIComponent(`Hola Malink, necesito asistencia con mi pass ${passData.folio}.`)}`;
+
+      renderInfo();
+      renderTimeline();
+      renderIncludes();
+      renderPayment();
+      renderPolicies();
+      renderQr();
+
+      document.querySelectorAll('[data-currency]').forEach(button => {
+        button.addEventListener('click', () => {
+          currentCurrency = button.dataset.currency;
+          document.querySelectorAll('[data-currency]').forEach(btn => btn.classList.toggle('active', btn === button));
+          renderPayment();
+        });
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
