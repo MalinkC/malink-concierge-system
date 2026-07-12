@@ -519,7 +519,10 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'booking function failed');
-      return data.folio || data.voucher_code || 'MLK-PENDIENTE';
+      return {
+        folio:data.folio || data.voucher_code || folio || 'MLK-PENDIENTE',
+        token:data.secure_token || data.secureToken || data.token || data.secure_token_panel || ''
+      };
     }
 
     if (!config.supabaseUrl || !config.supabaseAnonKey) return '';
@@ -557,7 +560,10 @@
     });
     if (!res.ok) throw new Error('booking insert failed');
     const rows = await res.json();
-    return rows?.[0]?.folio || folio;
+    return {
+      folio:rows?.[0]?.folio || rows?.[0]?.voucher_code || folio,
+      token:rows?.[0]?.secure_token || rows?.[0]?.secure_token_panel || rows?.[0]?.extra_data?.secure_token || ''
+    };
   }
 
   function renderTour(){
@@ -652,15 +658,17 @@
       const status = $('#booking-status');
       status.hidden = false;
       status.textContent = 'Preparando solicitud...';
-      let folio = '';
+      let bookingResult = { folio:'', token:'' };
       try {
-        folio = await createPublicBooking({...service, quote}, form, currentPax);
+        bookingResult = await createPublicBooking({...service, quote}, form, currentPax);
       } catch (error) {
-        folio = '';
+        bookingResult = { folio:'', token:'' };
       }
+      const folio = bookingResult.folio || '';
+      const passUrl = folio ? `${window.location.origin}/pass.html?folio=${encodeURIComponent(folio)}${bookingResult.token ? `&token=${encodeURIComponent(bookingResult.token)}` : ''}` : '';
       status.textContent = folio ? `Solicitud creada con folio ${folio}. Abriendo WhatsApp...` : 'No se pudo crear folio automatico. Abriendo WhatsApp sin bloquear al cliente...';
       const quoteLines = quote.lines.map(line => `- ${line.label}: ${fmtMXN(line.amount)} (${line.payTo})`).join('%0A');
-      const message = `Hola Malink Concierge, acabo de solicitar:%0A%0A${folio ? `Folio: ${folio}%0A` : ''}Servicio: ${service.name}%0AFecha: ${form.date}%0AHora pickup: ${form.pickupTime}%0APersonas: ${currentPax}%0AZona: ${form.originZone}%0AHotel: ${form.pickup}%0ATotal estimado: ${fmtMXN(quote.total)}%0A${quoteLines}%0AMi WhatsApp: ${form.phone}%0A%0APueden confirmar disponibilidad y precio final?`;
+      const message = `Hola Malink Concierge, acabo de solicitar:%0A%0A${folio ? `Folio: ${folio}%0A` : ''}${passUrl ? `Malink Pass: ${passUrl}%0A` : ''}Servicio: ${service.name}%0AFecha: ${form.date}%0AHora pickup: ${form.pickupTime}%0APersonas: ${currentPax}%0AZona: ${form.originZone}%0AHotel: ${form.pickup}%0ATotal estimado: ${fmtMXN(quote.total)}%0A${quoteLines}%0AMi WhatsApp: ${form.phone}%0A%0APueden confirmar disponibilidad y precio final?`;
       location.href = whatsappHref(decodeURIComponent(message));
     });
   }

@@ -205,7 +205,8 @@
         'clients(id,full_name,phone,email,language,hotel_or_address,notes,extra_data)',
         'booking_items(id,title,category,service_date,pickup_time,pickup_location,dropoff_location,pax,public_notes,partner_name,sale_price,extra_data)'
       ].join(',');
-      const url = `${config.supabaseUrl}/rest/v1/bookings?select=${encodeURIComponent(select)}&${column}=eq.${encodeURIComponent(folioParam)}&secure_token=eq.${encodeURIComponent(tokenParam)}&limit=1`;
+      const tokenFilter = tokenParam ? `&secure_token=eq.${encodeURIComponent(tokenParam)}` : '';
+      const url = `${config.supabaseUrl}/rest/v1/bookings?select=${encodeURIComponent(select)}&${column}=eq.${encodeURIComponent(folioParam)}${tokenFilter}&limit=1`;
       const rows = await fetchJson(url, {
         headers:{
           apikey: config.supabaseAnonKey || '',
@@ -226,8 +227,20 @@
         body: JSON.stringify({ pass_token: tokenParam })
       });
     }
+    async function queryRpcByFolio(){
+      const url = `${config.supabaseUrl}/rest/v1/rpc/get_public_pass_by_folio`;
+      return fetchJson(url, {
+        method:'POST',
+        headers:{
+          apikey: config.supabaseAnonKey || '',
+          Authorization: `Bearer ${config.supabaseAnonKey || ''}`,
+          'Content-Type':'application/json'
+        },
+        body: JSON.stringify({ pass_folio: folioParam, pass_token: tokenParam || null })
+      });
+    }
     async function loadPass(){
-      if (!folioParam || !tokenParam) {
+      if (!folioParam && !tokenParam) {
         throw new Error('Falta folio o token en la URL.');
       }
       if (!config.supabaseUrl || !config.supabaseAnonKey) {
@@ -239,7 +252,12 @@
         try {
           return normalizeBooking(await queryBookingsBy('folio'));
         } catch (secondError) {
-          return normalizeBooking(await queryRpc());
+          try {
+            return normalizeBooking(await queryRpcByFolio());
+          } catch (thirdError) {
+            if (!tokenParam) throw thirdError;
+            return normalizeBooking(await queryRpc());
+          }
         }
       }
     }
