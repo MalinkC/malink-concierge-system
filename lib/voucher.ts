@@ -28,8 +28,8 @@ export function generateSecureToken() {
 }
 
 export function publicPassUrl(token: string) {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  return `${base.replace(/\/$/, "")}/p/${token}`;
+  if (!token) return "";
+  return `https://taxicaribetour.com/pass.html?t=${encodeURIComponent(token)}`;
 }
 
 export function money(value: number, currency: string) {

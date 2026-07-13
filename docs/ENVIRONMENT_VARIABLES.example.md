@@ -16,6 +16,8 @@ Anon key publica de Supabase. Debe usarse solo con RLS correctamente configurado
 
 URL base publica del panel o sitio donde se generan links de Malink Pass.
 
+Nota: el link publico oficial del Malink Pass ahora debe ser `https://taxicaribetour.com/pass.html?t={secure_token}`. Esta variable queda para compatibilidad del panel y otros links internos.
+
 ## Supabase Edge Functions
 
 ### `SUPABASE_URL`

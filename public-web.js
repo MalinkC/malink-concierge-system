@@ -218,6 +218,15 @@
   const typeLabel = (type) => ({tour:'Tour',activity:'Actividad',transfer:'Traslado',inhouse:'In-House'}[type] || 'Servicio');
   const safeArray = (value) => Array.isArray(value) ? value : [];
   const isPublished = (item) => item.is_published !== false && item.isPublished !== false;
+  const isPublicPublished = (item) => (item.editorial_status || item.editorialStatus || (item.is_published ? 'published' : 'draft')) === 'published';
+  function generateBrowserToken(){
+    const bytes = new Uint8Array(18);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  }
+  function publicPassUrl(token){
+    return token ? `${window.location.origin}/pass.html?t=${encodeURIComponent(token)}` : '';
+  }
   const isFeatured = (item) => item.is_featured === true || item.isFeatured === true;
 
   function serviceMin(service){ return Number(service.min_pax || service.minPax || 1); }
@@ -473,6 +482,7 @@
     const folio = bookingFolio();
     const quote = service.quote || {};
     const pickupTime = form.pickupTime || form.pickup_time || '';
+    const fallbackToken = generateBrowserToken();
     const bookingItems = buildBookingItems(service, form, pax, quote);
     if (config.createBookingFunctionUrl) {
       const res = await fetch(config.createBookingFunctionUrl, {
@@ -521,13 +531,14 @@
       if (!res.ok) throw new Error(data.error || 'booking function failed');
       return {
         folio:data.folio || data.voucher_code || folio || 'MLK-PENDIENTE',
-        token:data.secure_token || data.secureToken || data.token || data.secure_token_panel || ''
+        token:data.secure_token || data.secureToken || data.token || data.secure_token_panel || data.secureTokenPanel || ''
       };
     }
 
     if (!config.supabaseUrl || !config.supabaseAnonKey) return '';
     const payload = {
       folio,
+      secure_token:fallbackToken,
       channel:'web',
       status:'draft',
       catalog_service_id:service.id,
@@ -562,7 +573,7 @@
     const rows = await res.json();
     return {
       folio:rows?.[0]?.folio || rows?.[0]?.voucher_code || folio,
-      token:rows?.[0]?.secure_token || rows?.[0]?.secure_token_panel || rows?.[0]?.extra_data?.secure_token || ''
+      token:rows?.[0]?.secure_token || rows?.[0]?.secure_token_panel || rows?.[0]?.extra_data?.secure_token || fallbackToken
     };
   }
 
@@ -665,7 +676,7 @@
         bookingResult = { folio:'', token:'' };
       }
       const folio = bookingResult.folio || '';
-      const passUrl = folio ? `${window.location.origin}/pass.html?folio=${encodeURIComponent(folio)}${bookingResult.token ? `&token=${encodeURIComponent(bookingResult.token)}` : ''}` : '';
+      const passUrl = publicPassUrl(bookingResult.token);
       status.textContent = folio ? `Solicitud creada con folio ${folio}. Abriendo WhatsApp...` : 'No se pudo crear folio automatico. Abriendo WhatsApp sin bloquear al cliente...';
       const quoteLines = quote.lines.map(line => `- ${line.label}: ${fmtMXN(line.amount)} (${line.payTo})`).join('%0A');
       const message = `Hola Malink Concierge, acabo de solicitar:%0A%0A${folio ? `Folio: ${folio}%0A` : ''}${passUrl ? `Malink Pass: ${passUrl}%0A` : ''}Servicio: ${service.name}%0AFecha: ${form.date}%0AHora pickup: ${form.pickupTime}%0APersonas: ${currentPax}%0AZona: ${form.originZone}%0AHotel: ${form.pickup}%0ATotal estimado: ${fmtMXN(quote.total)}%0A${quoteLines}%0AMi WhatsApp: ${form.phone}%0A%0APueden confirmar disponibilidad y precio final?`;
@@ -842,8 +853,8 @@
     }
 
     if (!config.supabaseUrl || !config.supabaseAnonKey) return;
-    const serviceUrl = `${config.supabaseUrl}/rest/v1/catalog_services?is_published=eq.true&select=*`;
-    const allyUrl = `${config.supabaseUrl}/rest/v1/allies?is_published=eq.true&select=*`;
+    const serviceUrl = `${config.supabaseUrl}/rest/v1/catalog_services?editorial_status=eq.published&select=*`;
+    const allyUrl = `${config.supabaseUrl}/rest/v1/allies?editorial_status=eq.published&select=*`;
     const headers = { apikey:config.supabaseAnonKey, Authorization:`Bearer ${config.supabaseAnonKey}` };
     const [svcResult, allyResult] = await Promise.allSettled([
       fetch(serviceUrl,{headers}),
@@ -853,13 +864,13 @@
     if (svcResult.status === 'fulfilled' && svcResult.value.ok) {
       try {
         const rows = await svcResult.value.json();
-        if (Array.isArray(rows) && rows.length) services = rows;
+        if (Array.isArray(rows) && rows.length) services = rows.filter(isPublicPublished);
       } catch (error) {}
     }
     if (allyResult.status === 'fulfilled' && allyResult.value.ok) {
       try {
         const rows = await allyResult.value.json();
-        if (Array.isArray(rows) && rows.length) allies = rows;
+        if (Array.isArray(rows) && rows.length) allies = rows.filter(isPublicPublished);
       } catch (error) {}
     }
   }

@@ -39,6 +39,8 @@ exports/
 DIAGNOSTICO-TECNICO-MALINK/
 *.zip
 malink-concierge-hostinger-beta1*.zip
+malink-hostinger-hotfix-public-web-pass-*/
+malink-hostinger-public-*/
 
 # Local handoff and legacy working copies
 handoff-claude-vista-publica/

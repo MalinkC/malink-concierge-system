@@ -115,7 +115,7 @@
     const config = window.MALINK_CONFIG || {};
     const params = new URLSearchParams(location.search);
     const folioParam = params.get('folio') || params.get('voucher') || params.get('voucher_code') || '';
-    const tokenParam = params.get('token') || params.get('secure_token') || '';
+    const tokenParam = params.get('t') || params.get('token') || params.get('secure_token') || '';
     const app = document.getElementById('app');
     const money = new Intl.NumberFormat('es-MX', { style:'currency', currency:'MXN' });
 
@@ -245,6 +245,9 @@
       }
       if (!config.supabaseUrl || !config.supabaseAnonKey) {
         throw new Error('Falta configuracion de Supabase.');
+      }
+      if (tokenParam && !folioParam) {
+        return normalizeBooking(await queryRpc());
       }
       try {
         return normalizeBooking(await queryBookingsBy('voucher_code'));

@@ -17,7 +17,7 @@ export function OperationalVoucher({ booking }: { booking: Booking }) {
           <h3><ShieldCheck /> Datos internos</h3>
           <dl>
             <dt>Link publico</dt>
-            <dd><a href={`/p/${booking.secureToken}`}>{publicPassUrl(booking.secureToken)}</a></dd>
+            <dd><a href={publicPassUrl(booking.secureToken)} target="_blank" rel="noreferrer">{publicPassUrl(booking.secureToken)}</a></dd>
             <dt>Telefono cliente</dt>
             <dd>{booking.extra.showClientWhatsappToDriver ? booking.client.phone || "Sin telefono" : "Oculto para chofer"}</dd>
             <dt>Email</dt>

@@ -377,6 +377,9 @@ function mapDbBooking(row: DbBooking): Booking {
 }
 
 function mapPublicPass(payload: any): Booking {
+  const publicItems = Array.isArray(payload.items) && payload.items.length
+    ? payload.items
+    : (payload.item ? [payload.item] : []);
   return {
     id: payload.id,
     voucherCode: payload.voucher_code,
@@ -404,22 +407,22 @@ function mapPublicPass(payload: any): Booking {
       country: "",
       visibleNotes: payload.client?.visible_notes ?? ""
     },
-    items: [{
-      id: payload.item?.id ?? "",
-      title: payload.item?.title ?? "",
-      category: payload.item?.category ?? "transfer",
-      serviceDate: payload.item?.service_date ?? "",
-      pickupTime: payload.item?.pickup_time ? String(payload.item.pickup_time).slice(0, 5) : "",
-      pickupLocation: payload.item?.pickup_location ?? "",
-      dropoffLocation: payload.item?.dropoff_location ?? "",
-      pax: Number(payload.item?.pax ?? 1),
-      publicNotes: payload.item?.public_notes ?? "",
+    items: (publicItems.length ? publicItems : [{}]).map((item: any) => ({
+      id: item?.id ?? "",
+      title: item?.title ?? "",
+      category: item?.category ?? "transfer",
+      serviceDate: item?.service_date ?? "",
+      pickupTime: item?.pickup_time ? String(item.pickup_time).slice(0, 5) : "",
+      pickupLocation: item?.pickup_location ?? "",
+      dropoffLocation: item?.dropoff_location ?? "",
+      pax: Number(item?.pax ?? 1),
+      publicNotes: item?.public_notes ?? "",
       internalNotes: "",
       partnerName: "",
       partnerPhone: "",
       partnerCost: 0,
       salePrice: 0
-    }],
+    })),
     driver: {
       id: "",
       name: payload.driver?.name ?? "",

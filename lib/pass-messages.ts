@@ -13,6 +13,8 @@ export function buildClientMessage(booking: Booking) {
     ...partners.map((partner) => `- ${partner.serviceName || partner.establishmentName}: ${money(partner.clientPrice, booking.currency)} · ${partner.paymentMethod}`)
   ].filter(Boolean).join("\n");
 
+  const passUrl = publicPassUrl(booking.secureToken);
+
   return `Hola ${booking.client.fullName}, tu Malink Pass ha sido confirmado.
 
 Folio: ${booking.voucherCode}
@@ -29,7 +31,7 @@ ${services || "- Servicio Malink Concierge"}
 Pagos indicados:
 ${payments || "- Por confirmar"}
 
-Link del pass: ${publicPassUrl(booking.secureToken)}
+Link del pass: ${passUrl}
 
 Este pase contiene la informacion de los aliados y servicios que te recibiran durante tu experiencia.
 

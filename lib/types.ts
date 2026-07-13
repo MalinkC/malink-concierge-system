@@ -182,3 +182,56 @@ export type TourTemplate = {
   createdAt?: string;
   updatedAt?: string;
 };
+
+export type EditorialStatus = "draft" | "published" | "paused" | "archived";
+
+export type CatalogService = {
+  id: string;
+  slug: string;
+  type: "transfer" | "tour" | "activity" | "inhouse" | "experience" | "other";
+  name: string;
+  description: string;
+  city: string;
+  duration: string;
+  pricePublic: number;
+  pricePerPerson: number;
+  minPax: number;
+  maxPax: number;
+  coverImageUrl: string;
+  galleryUrls: string[];
+  includes: string[];
+  notIncludes: string[];
+  itinerary: string[];
+  policies: string[];
+  vehicleTiers: any[];
+  taxiPrivate: Record<string, any>;
+  segment: string;
+  editorialStatus: EditorialStatus;
+  isFeatured: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type Ally = {
+  id: string;
+  name: string;
+  category: string;
+  subcategory: string;
+  allyType: string;
+  level: string;
+  city: string;
+  location: string;
+  phone: string;
+  hours: string;
+  description: string;
+  contactName: string;
+  coverImageUrl: string;
+  galleryUrls: string[];
+  services: any[];
+  taxiPrivate: Record<string, any>;
+  includes: string[];
+  editorialStatus: EditorialStatus;
+  notes: string;
+  createdAt?: string;
+  updatedAt?: string;
+};

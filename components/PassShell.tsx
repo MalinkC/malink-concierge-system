@@ -19,6 +19,8 @@ export function PassShell({ eyebrow, title, actions, children }: PassShellProps)
         </a>
         <nav className="topnav">
           <a href="/app">Reservas</a>
+          <a href="/app/services">Servicios</a>
+          <a href="/app/allies">Aliados</a>
           <a href="/app/templates">Plantillas de Tours</a>
           <a href="/catalog" target="_blank" rel="noreferrer">Catálogo Web</a>
           <a href="/app/new">Nuevo pass</a>
