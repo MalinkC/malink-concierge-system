@@ -235,7 +235,7 @@ $$;
 
 grant execute on function public.get_public_pass(text) to anon, authenticated;
 
-create or replace function public.get_public_pass_by_folio(p_folio text, p_token text default null)
+create or replace function public.get_public_pass_by_folio(pass_folio text, pass_token text default null)
 returns jsonb
 language plpgsql
 security definer
@@ -248,8 +248,8 @@ begin
   select b.id
   into found_booking_id
   from public.bookings b
-  where (b.folio = p_folio or b.voucher_code = p_folio)
-    and (coalesce(p_token, '') = '' or b.secure_token = p_token)
+  where (b.folio = pass_folio or b.voucher_code = pass_folio)
+    and (coalesce(pass_token, '') = '' or b.secure_token = pass_token)
     and b.status in ('draft', 'preconfirmed', 'confirmed', 'pass_issued', 'sent', 'in_progress', 'completed', 'incident')
   limit 1;
 

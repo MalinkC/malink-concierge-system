@@ -242,7 +242,7 @@
           Authorization: `Bearer ${config.supabaseAnonKey || ''}`,
           'Content-Type':'application/json'
         },
-        body: JSON.stringify({ p_folio: folioParam, p_token: tokenParam || null })
+        body: JSON.stringify({ pass_folio: folioParam, pass_token: tokenParam || null })
       });
     }
     async function loadPass(){
