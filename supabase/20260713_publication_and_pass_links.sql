@@ -102,9 +102,12 @@ alter table public.allies add column if not exists subcategory text;
 alter table public.allies add column if not exists location text;
 alter table public.allies add column if not exists contact_name text;
 alter table public.allies add column if not exists includes jsonb default '[]'::jsonb;
+alter table public.allies add column if not exists inc jsonb default '[]'::jsonb;
 alter table public.allies add column if not exists editorial_status public.editorial_status not null default 'draft';
 alter table public.allies add column if not exists is_published boolean default false;
 alter table public.allies add column if not exists status text default 'pending';
+alter table public.allies add column if not exists national boolean default false;
+alter table public.allies add column if not exists international boolean default false;
 
 update public.allies
 set editorial_status = 'published'
