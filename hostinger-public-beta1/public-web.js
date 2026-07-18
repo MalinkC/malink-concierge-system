@@ -218,20 +218,24 @@
   const typeLabel = (type) => ({tour:'Tour',activity:'Actividad',transfer:'Traslado',inhouse:'In-House'}[type] || 'Servicio');
   const safeArray = (value) => Array.isArray(value) ? value : [];
   const isPublished = (item) => item.is_published !== false && item.isPublished !== false;
-  const isPublicPublished = (item) => (item.editorial_status || item.editorialStatus || (item.is_published ? 'published' : 'draft')) === 'published';
+  const isPublicPublished = (item) => item.is_published === true || item.isPublished === true || (item.editorial_status || item.editorialStatus) === 'published';
   function generateBrowserToken(){
     const bytes = new Uint8Array(18);
     crypto.getRandomValues(bytes);
     return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
   }
-  function publicPassUrl(token){
-    return token ? `${window.location.origin}/pass.html?t=${encodeURIComponent(token)}` : '';
+  function publicPassUrl(folio, token){
+    if (!folio) return '';
+    const base = 'https://taxicaribetour.com/pass.html';
+    const query = new URLSearchParams({ folio });
+    if (token) query.set('token', token);
+    return `${base}?${query.toString()}`;
   }
   const isFeatured = (item) => item.is_featured === true || item.isFeatured === true;
 
   function serviceMin(service){ return Number(service.min_pax || service.minPax || 1); }
   function serviceMax(service){ return Number(service.max_pax || service.maxPax || serviceMin(service)); }
-  function servicePrice(service){ return Number(service.price_pp || service.pricePp || service.price || 0); }
+  function servicePrice(service){ return Number(service.price_pp || service.pricePp || service.price_public || service.pricePublic || service.price_per_person || service.pricePerPerson || service.price || 0); }
   function serviceSegment(service){ return service.segment || service.subcat || typeLabel(service.type); }
   function serviceGallery(service){ return safeArray(service.gallery_urls || service.galleryUrls); }
   function serviceCover(service){
@@ -676,10 +680,11 @@
         bookingResult = { folio:'', token:'' };
       }
       const folio = bookingResult.folio || '';
-      const passUrl = publicPassUrl(bookingResult.token);
+      const passUrl = publicPassUrl(folio, bookingResult.token);
       status.textContent = folio ? `Solicitud creada con folio ${folio}. Abriendo WhatsApp...` : 'No se pudo crear folio automatico. Abriendo WhatsApp sin bloquear al cliente...';
       const quoteLines = quote.lines.map(line => `- ${line.label}: ${fmtMXN(line.amount)} (${line.payTo})`).join('%0A');
-      const message = `Hola Malink Concierge, acabo de solicitar:%0A%0A${folio ? `Folio: ${folio}%0A` : ''}${passUrl ? `Malink Pass: ${passUrl}%0A` : ''}Servicio: ${service.name}%0AFecha: ${form.date}%0AHora pickup: ${form.pickupTime}%0APersonas: ${currentPax}%0AZona: ${form.originZone}%0AHotel: ${form.pickup}%0ATotal estimado: ${fmtMXN(quote.total)}%0A${quoteLines}%0AMi WhatsApp: ${form.phone}%0A%0APueden confirmar disponibilidad y precio final?`;
+      const passLine = passUrl ? `Ver tu Malink Pass:%0A${passUrl}%0A` : '';
+      const message = `Hola Malink Concierge, acabo de solicitar:%0A%0A${folio ? `Folio: ${folio}%0A` : ''}${passLine}Servicio: ${service.name}%0AFecha: ${form.date}%0AHora pickup: ${form.pickupTime}%0APersonas: ${currentPax}%0AZona: ${form.originZone}%0AHotel: ${form.pickup}%0ATotal estimado: ${fmtMXN(quote.total)}%0A${quoteLines}%0AMi WhatsApp: ${form.phone}%0A%0APueden confirmar disponibilidad y precio final?`;
       location.href = whatsappHref(decodeURIComponent(message));
     });
   }
@@ -853,25 +858,30 @@
     }
 
     if (!config.supabaseUrl || !config.supabaseAnonKey) return;
-    const serviceUrl = `${config.supabaseUrl}/rest/v1/catalog_services?editorial_status=eq.published&select=*`;
-    const allyUrl = `${config.supabaseUrl}/rest/v1/allies?editorial_status=eq.published&select=*`;
+    const serviceUrl = `${config.supabaseUrl}/rest/v1/catalog_services?is_published=eq.true&select=*&order=created_at.desc`;
+    const allyUrl = `${config.supabaseUrl}/rest/v1/allies?is_published=eq.true&select=*`;
+    const legacyServiceUrl = `${config.supabaseUrl}/rest/v1/catalog_services?editorial_status=eq.published&select=*&order=created_at.desc`;
+    const legacyAllyUrl = `${config.supabaseUrl}/rest/v1/allies?editorial_status=eq.published&select=*`;
     const headers = { apikey:config.supabaseAnonKey, Authorization:`Bearer ${config.supabaseAnonKey}` };
+    async function loadPublished(url, legacyUrl){
+      let response = await fetch(url,{headers});
+      let rows = response.ok ? await response.json().catch(() => []) : [];
+      if (!Array.isArray(rows) || !rows.length) {
+        response = await fetch(legacyUrl,{headers});
+        rows = response.ok ? await response.json().catch(() => []) : [];
+      }
+      return Array.isArray(rows) ? rows.filter(isPublicPublished) : [];
+    }
     const [svcResult, allyResult] = await Promise.allSettled([
-      fetch(serviceUrl,{headers}),
-      fetch(allyUrl,{headers})
+      loadPublished(serviceUrl, legacyServiceUrl),
+      loadPublished(allyUrl, legacyAllyUrl)
     ]);
 
-    if (svcResult.status === 'fulfilled' && svcResult.value.ok) {
-      try {
-        const rows = await svcResult.value.json();
-        if (Array.isArray(rows) && rows.length) services = rows.filter(isPublicPublished);
-      } catch (error) {}
+    if (svcResult.status === 'fulfilled' && svcResult.value.length) {
+      services = svcResult.value;
     }
-    if (allyResult.status === 'fulfilled' && allyResult.value.ok) {
-      try {
-        const rows = await allyResult.value.json();
-        if (Array.isArray(rows) && rows.length) allies = rows.filter(isPublicPublished);
-      } catch (error) {}
+    if (allyResult.status === 'fulfilled' && allyResult.value.length) {
+      allies = allyResult.value;
     }
   }
 

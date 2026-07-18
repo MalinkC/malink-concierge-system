@@ -441,6 +441,55 @@ function showToast(message) {
   window.__malinkToast = setTimeout(() => toast.classList.remove('show'), 2800);
 }
 
+function partnerPayload(form) {
+  const serviceText = valueOf(form, 'servicesList');
+  const includesText = valueOf(form, 'includes');
+  return {
+    name: valueOf(form, 'place'),
+    contact_name: valueOf(form, 'name'),
+    phone: valueOf(form, 'whatsapp'),
+    city: valueOf(form, 'zone'),
+    location: valueOf(form, 'zone'),
+    cat: valueOf(form, 'segment'),
+    category: valueOf(form, 'segment'),
+    ally_type: valueOf(form, 'service') || 'activity',
+    level: '1',
+    description: serviceText || valueOf(form, 'notes'),
+    hours: valueOf(form, 'hours'),
+    services: [{
+      name: serviceText || valueOf(form, 'service'),
+      price: valueOf(form, 'priceFrom'),
+      capacity: valueOf(form, 'capacity')
+    }],
+    includes: includesText ? [includesText] : [],
+    notes: [
+      valueOf(form, 'notes'),
+      valueOf(form, 'languages') ? `Idiomas: ${valueOf(form, 'languages')}` : '',
+      valueOf(form, 'photos') ? `Fotos: ${valueOf(form, 'photos')}` : ''
+    ].filter(Boolean).join('\n'),
+    is_published: false,
+    editorial_status: 'draft',
+    status: 'pending'
+  };
+}
+
+async function submitPartnerToSupabase(form) {
+  const config = window.MALINK_CONFIG || {};
+  if (!config.supabaseUrl || !config.supabaseAnonKey) return false;
+  const response = await fetch(`${config.supabaseUrl}/rest/v1/allies`, {
+    method: 'POST',
+    headers: {
+      apikey: config.supabaseAnonKey,
+      Authorization: `Bearer ${config.supabaseAnonKey}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation'
+    },
+    body: JSON.stringify(partnerPayload(form))
+  });
+  if (!response.ok) throw new Error('No se pudo guardar la solicitud de aliado');
+  return true;
+}
+
 document.addEventListener('click', event => {
   const languageButton = event.target.closest('.lang-btn');
   if (languageButton) {
@@ -463,13 +512,22 @@ document.addEventListener('click', event => {
   if (toastButton) showToast(toastButton.dataset.toast);
 });
 
-document.addEventListener('submit', event => {
+document.addEventListener('submit', async event => {
   const form = event.target.closest('.js-whatsapp-form');
   if (!form) return;
   event.preventDefault();
   if (!form.reportValidity()) return;
+  let toastMessage = currentLang === 'en' ? 'Opening WhatsApp request' : 'Abriendo solicitud en WhatsApp';
+  if (form.dataset.formKind === 'ally') {
+    try {
+      await submitPartnerToSupabase(form);
+      toastMessage = currentLang === 'en' ? 'Partner request saved and WhatsApp opened' : 'Solicitud guardada y WhatsApp abierto';
+    } catch (error) {
+      toastMessage = currentLang === 'en' ? 'WhatsApp opened; save pending' : 'WhatsApp abierto; guardado pendiente';
+    }
+  }
   window.open(whatsappUrl(formMessage(form)), '_blank', 'noopener');
-  showToast(currentLang === 'en' ? 'Opening WhatsApp request' : 'Abriendo solicitud en WhatsApp');
+  showToast(toastMessage);
 });
 
 const menuButton = document.querySelector('.menu-toggle');

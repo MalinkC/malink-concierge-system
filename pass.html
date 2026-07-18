@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="config.js"></script>
   <style>
     *,*::before,*::after{box-sizing:border-box}
@@ -88,6 +89,10 @@
     .total-row span{color:var(--muted);font-weight:700}
     .total-row strong{font:900 18px var(--mono);color:var(--deep)}
     .policy{display:grid;gap:8px;color:#475467;font-size:13px}
+    .qr-card{display:flex;align-items:center;gap:14px;border:1px solid rgba(0,180,216,.28);border-radius:16px;background:#F8FBFD;padding:14px;margin-top:14px}
+    .qr-box{width:116px;height:116px;display:grid;place-items:center;flex:0 0 auto;background:#fff;border-radius:12px;padding:8px}
+    .qr-box img,.qr-box canvas{width:100%!important;height:100%!important}
+    .qr-copy{min-width:0}.qr-copy strong{display:block;color:var(--deep);font-size:16px}.qr-copy span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
     .empty,.error{border:1px solid #E4EAF1;border-radius:20px;background:#fff;padding:22px;box-shadow:var(--shadow)}
     .error{border-color:rgba(217,45,32,.25)}
     .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
@@ -98,6 +103,7 @@
       .page{padding:8px 8px 24px}
       .info-grid,.mini-grid{grid-template-columns:1fr}
       .top,.status-bar,.service-head{align-items:flex-start;flex-direction:column}
+      .qr-card{align-items:flex-start}
       .folio{text-align:left}
     }
   </style>
@@ -236,7 +242,7 @@
           Authorization: `Bearer ${config.supabaseAnonKey || ''}`,
           'Content-Type':'application/json'
         },
-        body: JSON.stringify({ pass_folio: folioParam, pass_token: tokenParam || null })
+        body: JSON.stringify({ p_folio: folioParam, p_token: tokenParam || null })
       });
     }
     async function loadPass(){
@@ -250,17 +256,16 @@
         return normalizeBooking(await queryRpc());
       }
       try {
+        return normalizeBooking(await queryRpcByFolio());
+      } catch (rpcError) {}
+      try {
         return normalizeBooking(await queryBookingsBy('voucher_code'));
       } catch (error) {
         try {
           return normalizeBooking(await queryBookingsBy('folio'));
         } catch (secondError) {
-          try {
-            return normalizeBooking(await queryRpcByFolio());
-          } catch (thirdError) {
-            if (!tokenParam) throw thirdError;
-            return normalizeBooking(await queryRpc());
-          }
+          if (!tokenParam) throw secondError;
+          return normalizeBooking(await queryRpc());
         }
       }
     }
@@ -336,6 +341,13 @@
               <p>Este Malink Pass acredita la coordinacion del servicio con aliados locales. Los pagos indicados se realizan directamente con cada proveedor, salvo que Malink indique otra cosa por WhatsApp.</p>
               <p>Presenta este pass al chofer, operador o establecimiento cuando sea solicitado. Si algun dato no coincide, contacta a Malink Concierge antes de iniciar el servicio.</p>
             </div>
+            <div class="qr-card">
+              <div class="qr-box" id="pass-qr" aria-label="QR del folio"></div>
+              <div class="qr-copy">
+                <strong>${escapeHtml(booking.voucher_code || folioParam)}</strong>
+                <span>QR de validacion rapida para tu servicio Malink.</span>
+              </div>
+            </div>
             <div class="actions">
               <a class="button" href="${whatsappHref(booking, passUrl)}">Confirmar por WhatsApp</a>
               <a class="button secondary" href="web-publica.html">Volver a Malink</a>
@@ -344,6 +356,17 @@
         </article>
         <footer>Malink Concierge · Riviera Maya</footer>
       `;
+      const qrTarget = document.getElementById('pass-qr');
+      if (qrTarget && window.QRCode) {
+        new QRCode(qrTarget, {
+          text: booking.voucher_code || folioParam,
+          width: 116,
+          height: 116,
+          colorDark: '#03045E',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
     }
     function whatsappHref(booking, passUrl){
       const number = config.whatsapp || '529841536885';
